@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casino Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f212e;--panel:#1a2c38;--panel2:#213743;--line:#2f4553;--line2:#557086;--muted:#b1bad3;--green:#ff8a00;--fireg:linear-gradient(135deg,#ffb700,#ff4d00)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;overflow:hidden}
+nav{width:240px;flex-shrink:0;background:var(--panel);display:flex;flex-direction:column;box-shadow:4px 0 12px rgba(0,0,0,.25);z-index:2}
+.logo{height:60px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:18px;border-bottom:1px solid var(--line)}
+.logo svg{width:26px;height:26px}
+.group{margin:14px 12px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.ghead{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+.ghead svg{width:16px;height:16px;color:var(--muted)}
+.ghead .chev{margin-left:auto;transition:transform .2s}
+.group.closed .chev{transform:rotate(-90deg)}
+.group.closed .items{display:none}
+.items{padding:0 6px 6px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px;border:0;border-radius:6px;background:none;color:var(--muted);font:600 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.item:hover{background:var(--line);color:#fff}
+.item.on{background:var(--line);color:#fff}
+.item .ic{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;background:var(--bg);flex-shrink:0}
+.item.on .ic{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--fireg) border-box;border:2px solid transparent;box-shadow:0 0 10px rgba(255,122,0,.4)}
+.item .ic svg{width:18px;height:18px}
+main{flex:1;min-width:0;position:relative}
+iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+@media(max-width:760px){
+  body{flex-direction:column}
+  nav{width:100%;flex-direction:row;align-items:center;box-shadow:0 4px 12px rgba(0,0,0,.25);overflow-x:auto}
+  .logo{border:0;padding:0 14px;height:52px}
+  .logo span{display:none}
+  .group{margin:0;background:none;display:flex}
+  .ghead{display:none}
+  .items{display:flex!important;gap:4px;padding:6px}
+  .item{padding:6px 10px;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="url(#fg)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="url(#fg)"/><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>
+    <span>Casino Demo</span>
+  </div>
+  <div class="group" id="grp">
+    <div class="ghead" id="ghead">
+      <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+      Juegos
+      <svg class="chev" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6l4 4 4-4"/></svg>
+    </div>
+    <div class="items" id="items"></div>
+  </div>
+</nav>
+<main><iframe id="frame" title="Juego"></iframe></main>
+
+<script>
+const ICONS={
+  // rueda de ruleta
+  ruleta:`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#fe2247" stroke-width="2.4"/><circle cx="12" cy="12" r="6" stroke="#b1bad3" stroke-width="1.5" stroke-dasharray="2.4 2.3"/><circle cx="12" cy="12" r="2.2" fill="#ff7a00"/><circle cx="12" cy="4.6" r="1.6" fill="#fff"/></svg>`,
+  // carta de póker
+  caballos:`<svg viewBox="0 0 24 24" fill="none"><path d="M6 21V11a6 6 0 0 1 12 0v10" stroke="url(#hs)" stroke-width="3.6" stroke-linecap="round"/><g fill="#0f212e"><circle cx="6" cy="13" r=".9"/><circle cx="6" cy="17" r=".9"/><circle cx="18" cy="13" r=".9"/><circle cx="18" cy="17" r=".9"/><circle cx="8.3" cy="8" r=".9"/><circle cx="15.7" cy="8" r=".9"/></g><defs><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>`,
+  blackjack:`<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="#fff"/><text x="7" y="9.5" font-family="Inter,sans-serif" font-weight="800" font-size="7" fill="#e9113c">A</text><path d="M14.5 13c1.2-1.6 3.5-.6 2.6 1.3-.5 1-2.6 2.7-2.6 2.7s-2.1-1.7-2.6-2.7c-.9-1.9 1.4-2.9 2.6-1.3z" fill="#e9113c"/></svg>`
+};
+const GAMES=[
+  {id:'ruleta',name:'Ruleta Fuego',file:'ruleta.html'},
+  {id:'blackjack',name:'3% Blackjack',file:'blackjack.html'},
+  {id:'caballos',name:'Derby Crash',file:'caballos.html'}
+];
+const items=document.getElementById('items'),frame=document.getElementById('frame');
+GAMES.forEach(g=>{
+  const b=document.createElement('button');b.className='item';b.dataset.id=g.id;
+  b.innerHTML=`<span class="ic">${ICONS[g.id]}</span>${g.name}`;
+  b.onclick=()=>{location.hash=g.id};items.appendChild(b);
+});
+function open(){
+  const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id)||GAMES[0];
+  if(frame.dataset.id!==g.id){
+    frame.dataset.id=g.id;
+    frame.name=location.search; // pasa opciones como ?habilidades=100 al juego
+    // casino.html lleva los juegos incrustados; si no, se cargan desde su archivo
+    const src=window.GAME_SRC&&window.GAME_SRC[g.id];
+    if(src){frame.removeAttribute('src');frame.srcdoc=src}else frame.src=g.file;
+  }
+  document.title=g.name+' · Casino Demo';
+  document.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===g.id));
+}
+document.getElementById('ghead').onclick=()=>document.getElementById('grp').classList.toggle('closed');
+addEventListener('hashchange',open);open();
+</script>
+</body>
+</html>

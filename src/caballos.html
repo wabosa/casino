@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Derby Crash</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f212e;--panel:#1a2c38;--panel2:#213743;--line:#2f4553;--line2:#557086;--muted:#b1bad3;--red:#fe2247;--fireg:linear-gradient(135deg,#ffb700,#ff4d00)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:var(--panel);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.brand{font-weight:800;font-size:18px}
+.brand b{background:var(--fireg);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wallet{background:var(--bg);border-radius:6px;padding:9px 14px;font-weight:700;display:flex;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.wallet small{color:var(--muted);font-weight:600;font-size:12px}
+.game{max-width:1200px;margin:24px auto;display:grid;grid-template-columns:300px 1fr;background:var(--panel2);border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.side{background:var(--panel);padding:16px;display:flex;flex-direction:column;gap:12px}
+.lab{color:var(--muted);font-size:13px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:-4px}
+.betrow{display:flex;background:var(--line);border-radius:6px;padding:2px;gap:2px}
+.betrow .inp{flex:1;display:flex;align-items:center;background:var(--bg);border-radius:4px;padding:0 10px;border:2px solid var(--line)}
+.betrow .inp:focus-within{border-color:var(--line2)}
+.betrow input{flex:1;min-width:0;background:none;border:0;color:#fff;font:700 14px Inter,sans-serif;padding:9px 0;outline:none}
+.betrow .inp span{color:var(--muted);font-weight:700;font-size:13px}
+.betrow button{background:var(--line);border:0;color:#fff;font:700 13px Inter,sans-serif;width:44px;border-radius:4px;cursor:pointer}
+.betrow button:hover:not(:disabled){background:var(--line2)}
+.field{background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.field span{color:var(--muted);font-weight:600}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;background:var(--panel2);border:2px solid transparent;border-radius:6px;padding:8px 10px;cursor:pointer;color:#fff;font:600 13px Inter,sans-serif;text-align:left;transition:border-color .15s,opacity .2s}
+.hrow:hover{background:var(--line)}
+.hrow.sel{border-color:transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,var(--fireg) border-box}
+.hrow.fell{opacity:.45}
+.hn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hrow b{display:block;font-size:13px}
+.hrow small{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hrow small.ok{color:#ffb700}
+.chk{width:18px;height:18px;border-radius:4px;border:2px solid var(--line2)}
+.hrow.sel .chk{border:0;background:var(--fireg);position:relative}
+.hrow.sel .chk::after{content:'';position:absolute;left:6px;top:2px;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cash{background:var(--fireg);border:0;color:#fff;font:800 11px Inter,sans-serif;padding:6px 9px;border-radius:5px;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.play{background:var(--fireg);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 0 14px rgba(255,122,0,.35);border:0;border-radius:6px;padding:16px;font:800 15px Inter,sans-serif;cursor:pointer;font-variant-numeric:tabular-nums}
+.play:hover:not(:disabled){filter:brightness(1.1)}
+button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:12px;color:var(--muted);line-height:1.6;background:var(--bg);border-radius:6px;padding:10px 12px}
+.note b{color:#fff}
+.fx{background:var(--fireg);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.stage{padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0;position:relative}
+.hist{display:flex;gap:6px;justify-content:flex-end;min-height:30px;flex-wrap:wrap}
+.pill{height:30px;padding:0 10px;border-radius:5px;display:flex;align-items:center;gap:6px;font-weight:800;font-size:12px;background:var(--line);font-variant-numeric:tabular-nums}
+.pill i{width:10px;height:10px;border-radius:50%}
+.pill.big{background:var(--fireg)}
+.track{position:relative;background:#0a1822;border-radius:10px;padding:calc(128px*var(--k,1)) 0 0;overflow:hidden}
+.stage3d{position:relative;height:calc(290px*var(--k,1));perspective:calc(820px*var(--k,1));perspective-origin:50% -10%;z-index:1}
+#fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+#lanes{position:absolute;left:3%;right:3%;bottom:10px;height:calc(520px*var(--k,1));transform-origin:50% 100%;transform:rotateX(52deg);transform-style:preserve-3d;
+  background:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 3px,transparent 3px 40px),linear-gradient(#3e2b1e,#5c412b);
+  border-top:6px solid #e9eef2;border-bottom:8px solid #e9eef2;box-shadow:0 0 0 2px rgba(0,0,0,.35),0 30px 60px rgba(0,0,0,.5)}
+.bigx{position:absolute;top:10px;background:rgba(15,33,46,.72);padding:8px 18px 6px;border-radius:10px;backdrop-filter:blur(2px);left:50%;transform:translateX(-50%);text-align:center;font-weight:800;font-size:46px;line-height:1;font-variant-numeric:tabular-nums;z-index:5;pointer-events:none;transition:color .2s}
+.bigx small{display:block;font-size:12px;letter-spacing:2px;color:var(--muted);margin-top:4px;height:14px}
+.bigx.sprint span{background:var(--fireg);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 12px rgba(255,122,0,.6))}
+.bigx.sprint small{color:#ffb700}
+.bigx.end span{color:#ffb700}
+.lane{position:relative;height:20%;transform-style:preserve-3d;border-top:1px dashed rgba(255,235,210,.10)}
+.lane:nth-child(odd){background:rgba(0,0,0,.14)}
+.lane.mine{box-shadow:inset 3px 0 0 #ff7a00}
+.lane .lname{position:absolute;left:8px;max-width:8%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;top:50%;transform:translateY(-50%);font-size:11px;font-weight:700;color:rgba(255,235,210,.35);pointer-events:none}
+.startl{position:absolute;z-index:1;top:0;bottom:0;left:9%;width:4px;background:rgba(255,255,255,.18)}
+.finish{position:absolute;z-index:1;top:0;bottom:0;right:5%;width:18px;background:repeating-conic-gradient(#fff 0 25%,#0f212e 0 50%) 0 0/12px 12px;opacity:.85}
+.horse{position:absolute;top:62%;left:0;transform-origin:50% 100%;transform:translate(-50%,-100%) rotateX(-52deg) scale(calc(2.4*var(--hk,1)));display:flex;align-items:center;will-change:left;z-index:2}
+.horse .tag{position:absolute;top:-4px;left:-6px;width:20px;height:20px;border-radius:50%;font-size:11px;font-weight:800;display:grid;place-items:center;border:2px solid #0f212e;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.horse .boom{position:absolute;left:10px;top:-14px;font-size:22px;opacity:0}
+.horse.fell .boom{animation:boom .7s ease-out}
+.horse.cashed .tag{box-shadow:0 0 0 2px #ffb700}
+.horse .chip{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;background:var(--fireg);padding:2px 6px;border-radius:4px;white-space:nowrap;opacity:0;transition:opacity .2s}
+.horse.cashed .chip{opacity:1}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:800;z-index:6;background:rgba(15,33,46,.55);opacity:0;pointer-events:none;transition:opacity .2s}
+.count.show{opacity:1}
+.result{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:var(--panel2);border-radius:8px;padding:8px 14px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s;z-index:6;white-space:nowrap}
+.result.show{opacity:1}
+.winbox{position:absolute;top:50%;left:50%;width:170px;height:104px;margin:-52px 0 0 -85px;border:3px solid transparent;background:linear-gradient(var(--panel2),var(--panel2)) padding-box,var(--fireg) border-box;box-shadow:0 0 22px rgba(255,122,0,.45);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#ff8a00;font-weight:800;font-size:28px;opacity:0;transform:scale(.8);transition:.2s;pointer-events:none;z-index:10;font-variant-numeric:tabular-nums}
+.winbox.show{opacity:1;transform:scale(1)}
+.winbox i{height:2px;width:60%;background:var(--line)}
+.winbox small{font-size:15px}
+.toast{position:fixed;top:72px;left:50%;transform:translate(-50%,-20px);background:var(--red);color:#fff;font-weight:700;padding:10px 16px;border-radius:6px;opacity:0;transition:.25s;pointer-events:none;z-index:20}
+.toast.ok{background:var(--fireg)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.horse .hz{display:block;overflow:visible;animation:gallop .32s infinite alternate ease-in-out}
+.horse .lf{transform-origin:28px 25px;animation:legs .32s infinite alternate ease-in-out}
+.horse .lb{transform-origin:28px 25px;animation:legs .32s infinite alternate-reverse ease-in-out}
+.horse.sprint .hz,.horse.sprint .lf,.horse.sprint .lb{animation-duration:.14s}
+.horse.sprint .hz{filter:drop-shadow(0 0 10px rgba(255,122,0,.9))}
+.horse.fell .hz,.horse.fell .lf,.horse.fell .lb{animation:none}
+.horse.fell .hz{transform:rotate(80deg) translate(6px,4px);opacity:.45;filter:grayscale(1);transition:transform .35s,opacity .35s}
+@keyframes legs{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes gallop{from{translate:0 -3px}to{translate:0 3px}}
+@keyframes boom{0%{opacity:1;transform:scale(.4)}100%{opacity:0;transform:scale(1.6)}}
+@media(min-width:861px){
+  body{display:flex;flex-direction:column;height:100vh}
+  .game{flex:1;min-height:0;max-width:none;width:100%;margin:0;border-radius:0;box-shadow:none}
+  .side{overflow-y:auto}
+  .track{flex:1;min-height:418px}
+}
+@media(max-width:860px){
+  .game{grid-template-columns:1fr;margin:0;border-radius:0}
+  .side{order:2}
+  .stage{padding:12px}
+  .stage3d{height:210px;perspective:560px}
+  #lanes{height:380px}
+  .horse{transform:translate(-50%,-100%) rotateX(-52deg) scale(1.65)}
+  .track{padding-top:84px}
+  .horse .hz{width:44px;height:29px}
+  .bigx{font-size:34px}
+  .hist{justify-content:flex-start}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Derby <b>Crash</b></div>
+  <div class="wallet"><small>DEMO</small><span id="balance">€1000.00</span></div>
+</header>
+
+<div class="game">
+  <aside class="side">
+    <div class="lab">Importe por caballo <span id="betEur">€0.00</span></div>
+    <div class="betrow">
+      <label class="inp"><input id="bet" type="number" min="0" step="0.01" value="1.00"><span>€</span></label>
+      <button id="half">½</button><button id="dbl">2×</button>
+    </div>
+    <div class="lab">Retiro automático</div>
+    <div class="betrow">
+      <label class="inp"><input id="auto" type="number" min="1.01" step="0.01" placeholder="Desactivado"><span>×</span></label>
+    </div>
+    <div class="lab">Elige tus caballos <span>hasta 3</span></div>
+    <div class="hlist" id="hlist"></div>
+    <div class="lab">Apuesta total</div>
+    <div class="field"><b id="total">€0.00</b><span>EUR</span></div>
+    <button class="play" id="play">Apostar</button>
+    <div class="note">
+      Corren 5 caballos y puedes apostar hasta a 3. Cada caída del crash tumba a uno al azar. <b>Retira</b> el tuyo antes de que caiga.<br>
+      <span class="fx">🔥 El último en pie hace un sprint hasta la meta y el multiplicador acelera.</span><br>
+      Si tu caballo gana sin retirar, cobras el multiplicador final.
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="hist" id="hist"></div>
+    <div class="track" id="track">
+      <canvas id="scene"></canvas>
+      <div class="bigx" id="bigx"><span id="mult">1.00×</span><small id="phase">HAZ TU APUESTA</small></div>
+      <div class="stage3d"><div id="lanes"></div></div>
+      <canvas id="fx"></canvas>
+      <div class="count" id="count">3</div>
+      <div class="result" id="result"></div>
+      <div class="winbox" id="winbox"><span id="winmult">0.00×</span><i></i><small id="winamt">€0.00</small></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- Matemática y ventaja de la casa ----------
+   - Cada caballo tiene un 3% de caer en la salida (1.00×).
+   - Con n caballos en pie, la siguiente caída llega cuando el multiplicador se multiplica por R,
+     con P(R ≥ r) = r^(-L·n), y tumba a uno al azar. Así el riesgo de TU caballo es el mismo
+     queden los que queden.
+   - Cuando queda uno, sprint: llega a meta en F = y·K, con K entre 1.3 y 1.6.
+   Simulado (2M carreras): retirar al instante devuelve ~96.8%, aguantar hasta el final ~95.9%,
+   y ninguna estrategia probada supera el 97%. Ventaja de la casa ≥ ~3%. */
+const L=1.25,K0=1.3,K1=1.6,START_OK=0.97,RATE=0.14,SPRINT_MS=2600;
+const MAX_PICK=3;
+const HORSES=[{n:'Dante',c:'#fe2247'},{n:'Koddy',c:'#1475e1'},{n:'Tommy',c:'#00b894'},{n:'Hades',c:'#e0b000'},{n:'Lamine',c:'#a55eea'}];
+const $=id=>document.getElementById(id);
+const fmt=c=>'€'+(c/100).toFixed(2);
+const fl2=x=>Math.floor(x*100)/100;
+function rnd(){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+let balance=100000,phase='idle',sel=new Set([0]),bets={},race=null,x=1,t0=0,ts=0,fi=0,pos=[0,0,0,0,0],sprintFrom=0,history=[];
+
+function makeRace(){
+  const falls=[];let alive=[0,1,2,3,4];
+  for(const h of [0,1,2,3,4])if(rnd()>=START_OK){falls.push({h,x:1});alive=alive.filter(a=>a!==h)}
+  let m=1;
+  while(alive.length>1){
+    m*=Math.pow(1-rnd(),-1/(L*alive.length));
+    const k=Math.floor(rnd()*alive.length);falls.push({h:alive[k],x:m});alive.splice(k,1);
+  }
+  const winner=alive.length?alive[0]:null;
+  const F=winner===null?m:fl2(m*(K0+rnd()*(K1-K0)));
+  return{falls,winner,y:m,F};
+}
+
+/* ---------- UI ---------- */
+/* cadena de oro del caballo de Hades con colgante del 66 */
+const HORSE_CHAIN=`<path d="M40.6 9.6q3.4 9.2 8.6 1.4" fill="none" stroke="#ffd24a" stroke-width="1.1" stroke-dasharray="1.3 .45"/><path d="M45.6 15.6v1.3" stroke="#ffd24a" stroke-width=".8"/>`+
+  `<circle cx="45.6" cy="20" r="3.4" fill="#ffd24a" stroke="#b8860b" stroke-width=".6"/><circle cx="44.6" cy="18.8" r=".7" fill="rgba(255,255,255,.7)"/>`+
+  `<text x="45.6" y="21.35" font-size="3.8" font-weight="800" text-anchor="middle" fill="#151d24" font-family="Inter,sans-serif">66</text>`;
+/* ---------- ropa de cada jinete ---------- */
+function jockey(i,h){
+  const T='M24 14l3-9h7l-1 9z';
+  const helmet=`<circle cx="31" cy="3.5" r="3" fill="${h.c}"/><path d="M28.2 3.4h5.6" stroke="rgba(0,0,0,.25)" stroke-width=".8"/>`;
+  if(i===2) // Tommy: camisa hawaiana aqua con palmeras negras y solapa abierta
+    return `<defs><pattern id="hawaii" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#1fd8c8"/>`+
+      `<g fill="none" stroke="#0b0f12" stroke-width=".38" stroke-linecap="round"><path d="M3.2 5.8q.4-1.7-.3-3.1"/>`+
+      `<path d="M2.9 2.7q-1-.9-2.1-.2M2.9 2.7q-.7-1.2-1.6-1.4M2.9 2.7q.5-1.2 1.6-1.3M2.9 2.7q1.1-.6 2.1 0"/></g>`+
+      `<circle cx="3.1" cy="3" r=".3" fill="#0b0f12"/></pattern></defs>`+
+      `<path d="${T}" fill="url(#hawaii)"/><path d="M29.2 5l1.7 3.4L32.6 5z" fill="#d9a77f"/>`+
+      `<path d="M28.3 4.9l2.6 3.6-1.3.4-2-3.6zM33.5 4.9l-2.6 3.6 1.3.4 2-3.6z" fill="#1fd8c8" stroke="#0b0f12" stroke-width=".3"/>`+
+      `<path d="M33 8l6 6" stroke="url(#hawaii)" stroke-width="2.7" stroke-linecap="round"/><circle cx="39.3" cy="14.3" r="1.1" fill="#d9a77f"/>`+
+      `<circle cx="31.2" cy="4.3" r="2.6" fill="#d9a77f"/><path d="M28.5 3.6q-.5 1.8.5 2.9l.7-.5-.3-2.4z" fill="#2a1a12"/>`+
+      `<path d="M28.3 3.6a2.9 2.9 0 0 1 5.8 0z" fill="${h.c}"/><path d="M33.6 3.5l1.8.4" stroke="${h.c}" stroke-width=".8" stroke-linecap="round"/>`;
+  if(i===3) // Hades: piel muy blanca, camiseta negra sin mangas (la cadena la lleva el caballo)
+    return `<path d="${T}" fill="#151d24"/><circle cx="31.2" cy="4.3" r="2.6" fill="#f6f1ec"/>`+
+      `<path d="M28.3 3.6a2.9 2.9 0 0 1 5.8 0z" fill="${h.c}"/><path d="M33.6 3.5l1.8.4" stroke="${h.c}" stroke-width=".8" stroke-linecap="round"/>`+
+      `<path d="M29.4 6.6l1.5 2 1.6-2z" fill="#f6f1ec"/><path d="M28.4 5.6l1 1M33.4 5.6l-1 1" stroke="#ffd24a" stroke-width=".5"/>`+
+      `<path d="M33 8l6 6" stroke="#f6f1ec" stroke-width="2.3" stroke-linecap="round"/><path d="M33 8l6 6" stroke="rgba(0,0,0,.12)" stroke-width=".4"/>`;
+  if(i===4) // Lamine: camiseta azulgrana a rayas con cuello y dorsal
+    return `<defs><pattern id="futbol" width="2.6" height="10" patternUnits="userSpaceOnUse"><rect width="1.3" height="10" fill="#a50044"/><rect x="1.3" width="1.3" height="10" fill="#004d98"/></pattern></defs>`+
+      `<path d="${T}" fill="url(#futbol)"/><path d="M28.4 5.2h4.8" stroke="#edbb00" stroke-width="1"/><text x="29.6" y="12.6" font-size="4.2" font-weight="800" text-anchor="middle" fill="#fff" stroke="#0b2147" stroke-width=".35" font-family="Inter,sans-serif">19</text>`+
+      `<path d="M33 8l3 3" stroke="#a50044" stroke-width="2.8" stroke-linecap="round"/><path d="M36 11l3 3" stroke="#7a4a2c" stroke-width="1.8" stroke-linecap="round"/>`+
+      `<circle cx="31.2" cy="4.3" r="2.6" fill="#7a4a2c"/>`+
+      `<path d="M28.3 3.6a2.9 2.9 0 0 1 5.8 0z" fill="${h.c}"/><path d="M33.6 3.5l1.8.4" stroke="${h.c}" stroke-width=".8" stroke-linecap="round"/>`;
+  if(i===0) // Dante: pelo blanco de punta con flequillo, sin casco
+    return `<path d="${T}" fill="${h.c}"/><circle cx="31.3" cy="4.2" r="2.6" fill="#e8c9a8"/>`+
+      `<path d="M28.2 4.6q-.6-3 1.6-4.1l.3 1 1-1.6.6 1.3 1.3-1.2.2 1.5 1.5-.6q1 2.2-.3 3.6l-.4-1.6-.8 1.3-.6-1.5-.8 1.4-.6-1.4-.7 1.6z" fill="#f4f6f8" stroke="#c9d1d9" stroke-width=".25"/>`+
+      `<path d="M33 8l6 6" stroke="${h.c}" stroke-width="2.5" stroke-linecap="round"/>`;
+  if(i===1) // Koddy: cara negra con gorra de jinete
+    return `<path d="${T}" fill="${h.c}"/><circle cx="31.2" cy="4.3" r="2.6" fill="#1a1210"/>`+
+      `<path d="M28.3 3.6a2.9 2.9 0 0 1 5.8 0z" fill="${h.c}"/><path d="M33.6 3.5l1.8.4" stroke="${h.c}" stroke-width=".8" stroke-linecap="round"/>`+
+      `<path d="M33 8l6 6" stroke="${h.c}" stroke-width="2.5" stroke-linecap="round"/><circle cx="39.3" cy="14.3" r="1.1" fill="#1a1210"/>`;
+  return `<path d="${T}" fill="${h.c}"/>${helmet}<path d="M33 8l6 6" stroke="${h.c}" stroke-width="2.5" stroke-linecap="round"/>`;
+}
+function buildLanes(){
+  $('lanes').innerHTML='<div class="startl"></div><div class="finish"></div>'+HORSES.map((h,i)=>`<div class="lane" id="lane${i}" style="--h:${58+i*15};--s:${(1+i*.22).toFixed(2)}"><span class="lname">${h.n}</span>
+    <div class="horse" id="horse${i}"><span class="chip" id="chip${i}"></span><span class="boom">💥</span><svg class="hz" viewBox="0 0 64 42" width="58" height="38"><g class="hb"><path d="M15 19c-5 0-9 3-11 8 4-2 7-3 10-3z" fill="#5a3a1e"/><ellipse cx="28" cy="21" rx="14" ry="7.5" fill="#8b5a2b"/><path d="M37 17l8-11 5 2-6 13z" fill="#8b5a2b"/><path d="M45 5l11 4-1 4-9-2z" fill="#8b5a2b"/><path d="M44 6l2-4 2 4z" fill="#5a3a1e"/><path d="M40 9l4-5 3 2-4 6z" fill="#5a3a1e"/>${i===3?HORSE_CHAIN:''}<g class="lf" stroke="#6b4423" stroke-width="3" stroke-linecap="round"><path d="M37 25l7 10"/><path d="M19 25l-8 9"/></g><g class="lb" stroke="#5a3a1e" stroke-width="3" stroke-linecap="round"><path d="M34 26l2 12"/><path d="M22 26l1 12"/></g>${jockey(i,h)}</g></svg><span class="tag" style="background:${h.c}">${i+1}</span></div></div>`).join('');
+}
+function renderList(){
+  $('hlist').innerHTML=HORSES.map((h,i)=>{
+    const b=bets[i],racing=phase!=='idle';
+    let st=sel.has(i)?'Seleccionado':'Sin apuesta',cls='',right=`<span class="chk"></span>`;
+    if(racing&&b){
+      if(b.status==='run'){st=`En carrera · ${fmt(Math.floor(b.amt*fl2(x)))}`;cls='ok';right=`<button class="cash" data-h="${i}">Retirar</button>`}
+      else if(b.status==='cash'){st=`Retirado a ${b.mult.toFixed(2)}× · ${fmt(b.win)}`;cls='ok';right=''}
+      else if(b.status==='won'){st=`🏁 ¡Ganó! ${b.mult.toFixed(2)}× · ${fmt(b.win)}`;cls='ok';right=''}
+      else{st='Se ha caído';right=''}
+    }else if(racing){st='Sin apuesta';right=''}
+    const fell=race&&racing&&race.fallen&&race.fallen.has(i);
+    return `<div class="hrow${sel.has(i)?' sel':''}${fell?' fell':''}" data-h="${i}"><span class="hn" style="background:${h.c}">${i+1}</span><div><b>${h.n}</b><small class="${cls}">${st}</small></div>${right}</div>`;
+  }).join('');
+}
+// la lista se redibuja a menudo: los clics se escuchan en el contenedor
+$('hlist').addEventListener('pointerdown',e=>{const c=e.target.closest('.cash');if(c){e.preventDefault();cashOut(+c.dataset.h)}});
+$('hlist').addEventListener('click',e=>{
+  if(e.target.closest('.cash'))return;
+  const r=e.target.closest('.hrow');if(!r||phase!=='idle')return;
+  const h=+r.dataset.h;
+  if(!sel.has(h)&&sel.size>=MAX_PICK)return toast('Solo puedes apostar a '+MAX_PICK+' caballos');
+  sel.has(h)?sel.delete(h):sel.add(h);renderAll();
+});
+function renderAll(){
+  renderList();
+  $('balance').textContent=fmt(balance);
+  $('betEur').textContent=fmt(betCents());
+  $('total').textContent=fmt(betCents()*sel.size);
+  ['bet','half','dbl','auto'].forEach(id=>$(id).disabled=phase!=='idle');
+  HORSES.forEach((_,i)=>$('lane'+i).classList.toggle('mine',sel.has(i)));
+  const p=$('play');let txt,dis;
+  if(phase==='idle'){txt='Apostar';dis=false}
+  else if(phase==='running'||phase==='sprint'){
+    const live=Object.values(bets).filter(b=>b.status==='run');
+    const v=live.reduce((s,b)=>s+Math.floor(b.amt*fl2(x)),0);
+    txt=live.length?`Retirar todo · ${fmt(v)}`:'Esperando…';dis=!live.length;
+  }else{txt='Esperando…';dis=true}
+  // solo tocamos el DOM si cambia, para no interferir con un clic en curso
+  if(p.textContent!==txt)p.textContent=txt;if(p.disabled!==dis)p.disabled=dis;
+}
+function toast(m,ok){const t=$('toast');t.textContent=m;t.classList.toggle('ok',!!ok);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
+const betCents=()=>Math.max(0,Math.round((parseFloat($('bet').value)||0)*100));
+const autoX=()=>{const v=parseFloat($('auto').value);return v>=1.01?v:null};
+const posFor=m=>.115+.57*(1-Math.exp(-Math.log(m)/1.3));
+
+/* ---------- carrera ---------- */
+async function start(){
+  const amt=betCents();
+  if(!sel.size)return toast('Elige al menos un caballo');
+  if(amt<=0)return toast('Introduce un importe');
+  if(amt*sel.size>balance)return toast('Saldo insuficiente');
+  balance-=amt*sel.size;bets={};for(const h of sel)bets[h]={amt,status:'run'};
+  race=makeRace();race.fallen=new Set();x=1;fi=0;
+  $('winbox').classList.remove('show');$('result').classList.remove('show');
+  HORSES.forEach((_,i)=>{const el=$('horse'+i);el.className='horse';pos[i]=.115;el.style.left='11.5%'});
+  $('bigx').className='bigx';$('mult').textContent='1.00×';$('phase').textContent='PREPARADOS';
+  phase='countdown';renderAll();
+  for(const n of ['3','2','1']){$('count').textContent=n;$('count').classList.add('show');await sleep(600)}
+  $('count').classList.remove('show');
+  $('phase').textContent='EN CARRERA';phase='running';t0=performance.now();renderAll();
+}
+function fall(h){
+  cityPulse=Math.max(cityPulse,.5);
+  race.fallen.add(h);$('horse'+h).classList.add('fell');
+  const b=bets[h];if(b&&b.status==='run'){b.status='fell';toast(`💥 ${HORSES[h].n} se ha caído`)}
+}
+function cashOut(h){
+  const b=bets[h];if(!b||b.status!=='run'||(phase!=='running'&&phase!=='sprint'))return;
+  const m=fl2(x);b.status='cash';b.mult=m;b.win=Math.floor(b.amt*m);balance+=b.win;
+  $('horse'+h).classList.add('cashed');$('chip'+h).textContent=m.toFixed(2)+'×';
+  toast(`${HORSES[h].n}: retirado a ${m.toFixed(2)}× (+${fmt(b.win)})`,true);renderAll();
+}
+function finish(){
+  cityPulse=1;if(race.winner!==null)launchFireworks();
+  phase='done';x=race.F;$('mult').textContent=race.F.toFixed(2)+'×';
+  const w=race.winner;
+  if(w!==null){
+    const b=bets[w];if(b&&b.status==='run'){b.status='won';b.mult=race.F;b.win=Math.floor(b.amt*race.F);balance+=b.win}
+    $('bigx').className='bigx end';$('phase').textContent='🏁 META';
+    $('result').innerHTML=`<span class="hn" style="background:${HORSES[w].c};width:22px;height:22px;font-size:11px">${w+1}</span> Gana ${HORSES[w].n} · ${race.F.toFixed(2)}×`;
+  }else{$('phase').textContent='TODOS SE HAN CAÍDO';$('result').textContent='Sin ganador'}
+  $('result').classList.add('show');
+  const paid=Object.values(bets).filter(b=>b.win);
+  const totalWin=paid.reduce((s,b)=>s+b.win,0);
+  if(totalWin>0){
+    // muestra el multiplicador más alto que has cobrado
+    $('winmult').textContent=Math.max(...paid.map(b=>b.mult)).toFixed(2)+'×';$('winamt').textContent=fmt(totalWin);
+    $('winbox').classList.add('show');setTimeout(()=>$('winbox').classList.remove('show'),2600);
+  }
+  history.unshift({F:race.F,w});history=history.slice(0,10);
+  $('hist').innerHTML=history.map(r=>`<div class="pill${r.F>=10?' big':''}"><i style="background:${r.w!==null?HORSES[r.w].c:'#557086'}"></i>${r.F.toFixed(2)}×</div>`).join('');
+  renderAll();
+  setTimeout(()=>{phase='idle';renderAll();$('phase').textContent='HAZ TU APUESTA'},2200);
+}
+let lastList=0;
+/* ---------- hipódromo visto desde la grada ---------- */
+const sc=$('scene'),sx=sc.getContext('2d');
+let cityHype=.15,cityPulse=0,fireworks=[];
+function launchFireworks(){for(let b=0;b<4;b++){const cx=SW*(.2+.6*Math.random()),cy=20+Math.random()*35,col=['255,183,0','255,122,0','254,34,71','233,238,242'][b];
+  for(let i=0;i<36;i++){const a=i/36*Math.PI*2,v=30+Math.random()*40;fireworks.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.2+Math.random()*.6+b*.25,c:col})}}}
+let SW=0,SH=0,TOP=112,BOT=82,scroll=0,lastNow=0,laneY=[],laneS=[],dust=[];
+const CROWD=['#fe2247','#1475e1','#ffb700','#e9eef2','#a55eea','#ff7a00','#557086','#00b894'];
+const pr=i=>{const v=Math.sin(i*127.1+311.7)*43758.5453;return v-Math.floor(v)};
+function sizeScene(){
+  const t=$('track'),r=t.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);
+  // en escritorio la pista crece hasta llenar el hueco: todo se escala con --k (diseño base 128+290 px)
+  const k=innerWidth>860?Math.max(1,r.height/418):1;
+  t.style.setProperty('--k',k.toFixed(3));t.style.setProperty('--hk',Math.pow(k,.6).toFixed(3)); // caballos crecen algo menos que la pista
+  const cs=getComputedStyle(t);
+  SW=r.width;SH=r.height;sc.width=SW*d;sc.height=SH*d;sx.setTransform(d,0,0,d,0,0);
+  TOP=parseFloat(cs.paddingTop);BOT=parseFloat(cs.paddingBottom);
+}
+new ResizeObserver(sizeScene).observe($('track'));
+function drawScene(now){
+  if(!SW)return;
+  const g=sx,t=now/1000,hype=phase==='sprint'?1:phase==='running'?.45:phase==='done'?.7:.15;
+  const farY=TOP-10,nearY=SH-BOT;
+  // cielo
+  let gr=g.createLinearGradient(0,0,0,farY);gr.addColorStop(0,'#060f16');gr.addColorStop(1,'#13283a');
+  g.fillStyle=gr;g.fillRect(0,0,SW,farY);
+  // ---- ciudad viva: reacciona a la carrera ----
+  cityHype+=(hype-cityHype)*.03;cityPulse*=.965;
+  const glowA=.10+cityHype*.18+cityPulse*.25;                       // contaminación lumínica sobre la ciudad
+  let sg=g.createLinearGradient(0,farY-110,0,farY-30);sg.addColorStop(0,'rgba(255,150,60,0)');sg.addColorStop(1,`rgba(255,150,60,${glowA})`);
+  g.fillStyle=sg;g.fillRect(0,farY-110,SW,80);
+  // avión que cruza el cielo de vez en cuando
+  const pl=(t*.03)%1.6;if(pl<1){const px=pl*SW*1.1-20,py=18+pr(Math.floor(t*.03/1.6))*20;g.fillStyle='rgba(233,238,242,.5)';g.fillRect(px,py,3,1);
+    if(Math.sin(t*6)>.6){g.fillStyle='#fe2247';g.fillRect(px+3,py-1,2,2)}}
+  const thr=.62-cityHype*.22-cityPulse*.12;                          // cuanta más emoción, más ventanas encendidas
+  for(let c=0;c*34<SW;c++){
+    const bh=12+pr(c)*30,bx=c*34,by=farY-34-bh;
+    g.fillStyle='#0c1a24';g.fillRect(bx,by,30,bh+20);
+    for(let wy=by+4;wy<by+bh;wy+=6)for(let wx=bx+4;wx<bx+27;wx+=6){
+      const id=c*97+wx*3+wy,v=pr(id);
+      const on=v+.22*Math.sin(t*(.05+pr(id+1)*.25)+id);               // cada casa enciende y apaga a su ritmo
+      if(on<thr)continue;
+      let a=.16+.22*(.5+.5*Math.sin(t*(.3+pr(id+2)*.9)+id*1.3));       // atenuador: sube y baja suave
+      a+=cityHype*.12+cityPulse*.35;
+      const kind=pr(id+3);
+      if(kind>.93){a*=.6+.6*Math.random();g.fillStyle=`rgba(120,170,255,${a})`}       // tele parpadeando
+      else if(kind>.75)g.fillStyle=`rgba(215,230,255,${a})`;                          // luz fría
+      else g.fillStyle=`rgba(255,${190+Math.floor(30*pr(id+4))},120,${a})`;           // luz cálida
+      g.fillRect(wx,wy,2,3);
+    }
+    if(bh>34&&Math.sin(t*3+c)>.2){g.fillStyle='#fe2247';g.fillRect(bx+14,by-4,2,2);g.fillStyle='rgba(254,34,71,.25)';g.fillRect(bx+12,by-6,6,6)} // baliza
+  }
+  // carretera lejana con coches
+  g.fillStyle='#0a151d';g.fillRect(0,farY-35,SW,4);
+  for(let k=0;k<7;k++){const dir=k%2?1:-1,sp=40+pr(k+50)*50,cx=((t*sp*dir+pr(k+60)*SW)%(SW+40)+SW+40)%(SW+40)-20;
+    g.fillStyle=dir>0?'rgba(255,240,200,.8)':'rgba(254,34,71,.8)';g.fillRect(cx,farY-34+(dir>0?0:2),3,1.5)}
+  // fuegos artificiales al cruzar la meta
+  fireworks=fireworks.filter(f=>(f.l-=1/60)>0);
+  for(const f of fireworks){f.x+=f.vx/60;f.y+=f.vy/60;f.vy+=20/60;g.fillStyle=`rgba(${f.c},${Math.min(1,f.l)})`;g.fillRect(f.x,f.y,2,2)}
+  // árboles del interior de la pista
+  g.fillStyle='#0f2a22';
+  for(let c=0;c*22<SW+22;c++){const r=10+pr(c+40)*8;g.beginPath();g.arc(c*22,farY-22,r,0,Math.PI*2);g.fill()}
+  // focos del interior
+  for(const fx of [SW*.42,SW*.72,SW*.93]){
+    const fl=.22+cityHype*.16+cityPulse*.3+(phase==='sprint'?.08*Math.sin(t*18+fx):0)+.02*Math.sin(t*7+fx);
+    const gl=g.createRadialGradient(fx,farY-78,0,fx,farY-78,60+cityHype*20);gl.addColorStop(0,`rgba(255,220,160,${fl})`);gl.addColorStop(1,'rgba(255,220,160,0)');
+    g.fillStyle=gl;g.fillRect(fx-60,farY-138,120,120);g.fillStyle='#2f4553';g.fillRect(fx-1,farY-76,2,58);g.fillStyle='#ffe6b8';g.fillRect(fx-8,farY-80,16,4);
+  }
+  // césped del interior y valla del fondo (pequeña, está lejos)
+  g.fillStyle='#16321f';g.fillRect(0,farY-10,SW,12);
+  g.fillStyle='rgba(233,238,242,.8)';g.fillRect(0,farY-2,SW,1.5);for(let c=0;c*18<SW;c++)g.fillRect(c*18,farY-2,1.5,4);
+  // césped del interior (se ve alrededor de la pista en 3D)
+  for(let i=0;i<10;i++){g.fillStyle=i%2?'#15301e':'#183722';g.fillRect(0,farY+i*(SH-farY)/10,SW,(SH-farY)/10+1)}
+}
+/* polvo: lienzo encima de la pista 3D, en coordenadas de pantalla */
+const fxc=$('fx'),fg=fxc.getContext('2d');
+function sizeFx(){const r=$('track').getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);fxc.width=r.width*d;fxc.height=r.height*d;fg.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(sizeFx).observe($('track'));
+function drawFx(){
+  const tr=$('track').getBoundingClientRect(),dt=1/60;
+  fg.clearRect(0,0,tr.width,tr.height);
+  if(phase==='running'||phase==='sprint'){
+    HORSES.forEach((_,i)=>{
+      if(race&&race.fallen.has(i))return;
+      const hr=$('horse'+i).getBoundingClientRect(),k=hr.height/60;
+      const n=phase==='sprint'&&race&&race.winner===i?3:1;
+      for(let j=0;j<n;j++)if(Math.random()<.6)dust.push({x:hr.left-tr.left+hr.width*.2,y:hr.bottom-tr.top-4*k,vx:-(30+Math.random()*60)*k,vy:-(4+Math.random()*14)*k,l:1,r:(2+Math.random()*3)*k});
+    });
+  }
+  dust=dust.filter(d=>(d.l-=dt*1.6)>0);
+  for(const d of dust){d.x+=d.vx*dt;d.y+=d.vy*dt;d.r+=dt*6;fg.fillStyle=`rgba(190,150,110,${.3*d.l})`;fg.beginPath();fg.arc(d.x,d.y,d.r,0,Math.PI*2);fg.fill()}
+}
+function loop(now){
+  const dt=lastNow?Math.min(.05,(now-lastNow)/1000):0;lastNow=now;
+  scroll+=dt*(phase==='sprint'?420:phase==='running'?150:phase==='done'?60:0);
+  drawScene(now);drawFx();
+  if(phase==='running'){
+    x=Math.exp(RATE*(now-t0)/1000);
+    while(fi<race.falls.length&&x>=race.falls[fi].x){fall(race.falls[fi].h);fi++}
+    if(fi>=race.falls.length){
+      x=Math.max(1,race.y);
+      if(race.winner===null){finish()}
+      else{phase='sprint';ts=now;sprintFrom=pos[race.winner];$('horse'+race.winner).classList.add('sprint');
+        $('bigx').className='bigx sprint';$('phase').textContent='🔥 ¡SPRINT!'}
+    }
+  }else if(phase==='sprint'){
+    const s=Math.min(1,(now-ts)/SPRINT_MS);
+    x=race.y*Math.pow(race.F/race.y,s*s);
+    pos[race.winner]=sprintFrom+(.95-sprintFrom)*s*s;
+    if(s>=1){x=race.F;pos[race.winner]=.95;finish()}
+  }
+  if(phase==='running'||phase==='sprint'){
+    const a=autoX();
+    if(a&&x>=a)for(const h in bets)if(bets[h].status==='run')cashOut(+h);
+    $('mult').textContent=fl2(x).toFixed(2)+'×';
+    HORSES.forEach((_,i)=>{
+      if(race.fallen.has(i))return;
+      if(!(phase==='sprint'&&i===race.winner))pos[i]=posFor(x)+.012*Math.sin(now/260+i*1.9);
+    });
+    if(now-lastList>120){lastList=now;renderAll()}
+  }
+  HORSES.forEach((_,i)=>$('horse'+i).style.left=(pos[i]*100)+'%');
+  requestAnimationFrame(loop);
+}
+
+const cashAll=()=>{for(const h in bets)if(bets[h].status==='run')cashOut(+h)};
+// en carrera, retirar al pulsar (pointerdown) y no al soltar: cada milisegundo cuenta
+$('play').addEventListener('pointerdown',e=>{if(phase==='running'||phase==='sprint'){e.preventDefault();cashAll()}});
+$('play').onclick=()=>{
+  if(phase==='idle')return start();
+  cashAll();
+};
+$('half').onclick=()=>{$('bet').value=(betCents()/200).toFixed(2);renderAll()};
+$('dbl').onclick=()=>{$('bet').value=(betCents()*2/100).toFixed(2);renderAll()};
+$('bet').oninput=renderAll;
+$('bet').onblur=()=>{$('bet').value=(betCents()/100).toFixed(2)};
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.code==='Space'){e.preventDefault();if(!$('play').disabled)$('play').click()}});
+buildLanes();HORSES.forEach((_,i)=>{pos[i]=.115});renderAll();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
