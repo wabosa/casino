@@ -76,9 +76,9 @@ const GAMES=[
   {id:'blackjack',name:'3% Blackjack',file:'blackjack.html'},
   {id:'caballos',name:'Derby Crash',file:'caballos.html'}
 ];
-// saldo común a todos los juegos: vive aquí y se guarda en el navegador (si se queda a 0, al recargar vuelve a €1000)
+// saldo común a todos los juegos: vive aquí y se guarda en el navegador
 window.casinoWallet=(()=>{const K='casinoDemoBalance';let bal=100000;
-  try{const v=localStorage.getItem(K);if(v!==null&&+v>=10)bal=+v}catch(e){}
+  try{const v=localStorage.getItem(K);if(v!==null&&+v>=0)bal=+v}catch(e){}
   return{get:()=>bal,set(v){bal=Math.max(0,Math.round(v));try{localStorage.setItem(K,String(bal))}catch(e){}}}})();
 // sonido: activado por defecto, se recuerda si lo silencias
 window.casinoSound=(()=>{let m=false;try{m=localStorage.getItem('casinoDemoMute')==='1'}catch(e){}
