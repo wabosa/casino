@@ -195,7 +195,13 @@ const cv=c=>c.r==='A'?11:['J','Q','K'].includes(c.r)?10:+c.r;
 function total(cards){let t=0,a=0;for(const c of cards){t+=cv(c);if(c.r==='A')a++}while(t>21&&a){t-=10;a--}return{t,soft:a>0&&t<=21}}
 const isBJ=cards=>cards.length===2&&total(cards).t===21;
 
-let balance=100000,phase='idle',hands=[],active=0,dealer=[],holeHidden=true,insurance=0;
+/* ---------- monedero compartido entre juegos (lo guarda la página principal) ---------- */
+const WALLET=(()=>{const K='casinoDemoBalance';let w=null;
+  try{if(parent!==window&&parent.casinoWallet)w=parent.casinoWallet}catch(e){}
+  return{load(){if(w)return w.get();try{const v=localStorage.getItem(K);if(v!==null&&+v>=10)return +v}catch(e){}return 100000},
+    save(v){if(w)return w.set(v);try{localStorage.setItem(K,String(v))}catch(e){}}}})();
+addEventListener('pagehide',()=>WALLET.save(balance));
+let balance=WALLET.load(),phase='idle',hands=[],active=0,dealer=[],holeHidden=true,insurance=0;
 let abil=null,acted=false,scResolve=null;
 
 /* ---------- render ---------- */
@@ -266,7 +272,7 @@ function controls(){
   ['bet','half','dbl'].forEach(id=>$(id).disabled=phase!=='idle');
   $('ins').classList.toggle('show',phase==='insurance');
   $('scAsk').classList.toggle('show',phase==='sc');
-  $('balance').textContent=fmt(balance);
+  $('balance').textContent=fmt(balance);WALLET.save(balance);
   $('betEur').textContent=fmt(betCents());
   renderAbilities();
 }
