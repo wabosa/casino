@@ -1,0 +1,95 @@
+/* Sonidos del casino, sintetizados con Web Audio (sin archivos de audio).
+   build.py lo incrusta en cada juego; abierto por separado se carga como <script src="sfx.js">. */
+const SFX=(()=>{
+  let ac=null,master=null,noiseBuf=null,chipBuf=null,loseBuf=null,winBuf=null,fireBuf=null,ballBuf=null;
+  // sonido real de ficha (assets/colocarficha.m4a); en el archivo único va incrustado como data: URI
+  const CHIP_SRC=window.CHIP_SRC||'assets/colocarficha.m4a',LOSE_SRC=window.LOSE_SRC||'assets/apuestaperdida.m4a',WIN_SRC=window.WIN_SRC||'assets/apuestaganada.m4a',FIRE_SRC=window.FIRE_SRC||'assets/fuego.m4a',BALL_SRC=window.BALL_SRC||'assets/bola.m4a';
+  const muted=()=>{try{if(parent!==window&&parent.casinoSound)return parent.casinoSound.muted}catch(e){}
+    try{return localStorage.getItem('casinoDemoMute')==='1'}catch(e){return false}};
+  function ctx(){
+    if(!ac){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      ac=new AC();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);
+      noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+    if(ac.state==='suspended')ac.resume();return ac;
+  }
+  // se carga y decodifica al abrir el juego para que el primer clic ya suene con el audio real
+  try{const AC=window.AudioContext||window.webkitAudioContext;
+    if(AC){ac=new AC();master=ac.createGain();master.gain.value=.55;master.connect(ac.destination);
+      noiseBuf=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      fetch(CHIP_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{chipBuf=b}).catch(()=>{});
+      fetch(LOSE_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{loseBuf=b}).catch(()=>{});
+      fetch(WIN_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{winBuf=b}).catch(()=>{});
+      fetch(FIRE_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{fireBuf=b}).catch(()=>{});
+      fetch(BALL_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{ballBuf=b}).catch(()=>{})}}catch(e){}
+  function chipSample(vol=1){ // audio ya limpio de ruido y recortado: empieza justo en el golpe
+    const s=ac.createBufferSource();s.buffer=chipBuf;const g=ac.createGain();g.gain.value=.6*vol;s.connect(g).connect(master);s.start(ac.currentTime)}
+  // el navegador solo deja sonar audio tras un gesto del usuario
+  addEventListener('pointerdown',()=>{if(!muted())ctx()},{once:true});
+  const ok=()=>!muted()&&ctx();
+  function noise(t,dur,{type='bandpass',f=2000,f2=null,q=1,vol=.5,attack=.002}={}){
+    const s=ac.createBufferSource();s.buffer=noiseBuf;const fl=ac.createBiquadFilter();fl.type=type;fl.Q.value=q;
+    fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
+    const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    s.connect(fl).connect(g).connect(master);s.start(t,Math.random());s.stop(t+dur+.05);return g;
+  }
+  function tone(t,freq,dur,{type='sine',vol=.3,attack=.005,to=null}={}){
+    const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+    const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);
+  }
+  // choque cerámico de ficha: dos golpes cortos y agudos
+  function clack(t,vol=1){noise(t,.045,{f:3800,q:3,vol:.55*vol});tone(t,2400+Math.random()*300,.05,{type:'triangle',vol:.12*vol});
+    noise(t+.035,.035,{f:4600,q:4,vol:.3*vol});tone(t+.035,3100,.04,{type:'triangle',vol:.07*vol})}
+  const api={
+    chip(){if(!ok())return;chipBuf?chipSample():clack(ac.currentTime)},
+    chipOff(){if(!ok())return;clack(ac.currentTime,.5)},
+    chips(n=3){if(!ok())return;if(chipBuf)return chipSample();for(let i=0;i<n;i++)clack(ac.currentTime+i*.06,.8)},
+    // carta deslizándose sobre el tapete
+    card(){if(!ok())return;const t=ac.currentTime;noise(t,.14,{type:'bandpass',f:1200,f2:5200,q:.8,vol:.45,attack:.01});noise(t+.12,.03,{f:2500,q:2,vol:.25})},
+    flip(){if(!ok())return;const t=ac.currentTime;noise(t,.06,{f:3000,q:1.5,vol:.4});noise(t+.05,.05,{f:1800,q:2,vol:.3})},
+    // número de fuego encendiéndose (audio propio, limpio y recortado)
+    fire(){if(!ok())return;if(fireBuf){const s=ac.createBufferSource();s.buffer=fireBuf;const g=ac.createGain();g.gain.value=.6;s.connect(g).connect(master);return s.start(ac.currentTime)}const t=ac.currentTime;noise(t,.5,{type:'bandpass',f:400,f2:2600,q:.7,vol:.35,attack:.08});tone(t+.05,180,.45,{type:'sawtooth',vol:.05,to:520})},
+    win(){if(!ok())return;const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,f,.35,{type:'triangle',vol:.22}))},
+    bigWin(){if(!ok())return;const t=ac.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>tone(t+i*.08,f,.5,{type:'triangle',vol:.24}));tone(t+.5,2093,.8,{vol:.1})},
+    // apuesta perdida en la ruleta (audio propio, limpio y recortado)
+    lostBet(){if(!ok())return;if(!loseBuf)return api.lose();const s=ac.createBufferSource();s.buffer=loseBuf;const g=ac.createGain();g.gain.value=.6;s.connect(g).connect(master);s.start(ac.currentTime)},
+    // apuesta ganada en la ruleta (audio propio, limpio y recortado)
+    wonBet(big){if(!ok())return;if(!winBuf)return big?api.bigWin():api.win();const s=ac.createBufferSource();s.buffer=winBuf;const g=ac.createGain();g.gain.value=.6;s.connect(g).connect(master);s.start(ac.currentTime)},
+    lose(){if(!ok())return;const t=ac.currentTime;tone(t,330,.25,{type:'triangle',vol:.16});tone(t+.16,247,.4,{type:'triangle',vol:.16})},
+    push(){if(!ok())return;const t=ac.currentTime;tone(t,440,.18,{type:'triangle',vol:.14});tone(t+.12,440,.22,{type:'triangle',vol:.12})},
+    ability(){if(!ok())return;const t=ac.currentTime;[880,1175,1568,2093].forEach((f,i)=>tone(t+i*.06,f,.6,{vol:.1}));noise(t,.7,{f:6000,q:.5,vol:.08,attack:.2})},
+    // bola de la ruleta: rueda por el borde, rebota en los trastes y cae en la casilla (sincronizado con la animación de 7 s)
+    ball(dur=7){if(!ok())return;const t=ac.currentTime,rim=dur*.4,land=dur*.8*.92;
+      // con la grabación real: la bola rueda (hecho con trozos de la grabación) y luego suenan los rebotes reales hasta caer
+      if(ballBuf){const cs=dur*.52;
+        // rodar: decenas de trocitos (granos) de la grabación real de la bola, cada vez más espaciados y graves
+        const G=[.06,.22,.38,.56,.74,.92,1.02,1.12,1.26,1.36];
+        for(let k=.05;k<cs;){const p=k/cs,
+          r=ac.createBufferSource();r.buffer=ballBuf;r.playbackRate.value=(1.45-.45*p)*(.94+Math.random()*.12);
+          const gg=ac.createGain(),v=(p<.08?p/.08:1)*(.22+Math.random()*.18)*(1-.55*p),len=.07+.03*p;
+          gg.gain.setValueAtTime(0,t+k);gg.gain.linearRampToValueAtTime(v,t+k+.004);gg.gain.exponentialRampToValueAtTime(.001,t+k+len);
+          r.connect(gg).connect(master);r.start(t+k,G[Math.floor(Math.random()*G.length)]);r.stop(t+k+len+.02);
+          k+=(.045+.075*p*p)*(.75+Math.random()*.5)}
+        // siseo suave de la bola sobre la pista para unir los golpes
+        noise(t,cs+.2,{type:'bandpass',f:2600,f2:1100,q:.9,vol:.07,attack:.3});
+        // rebotes y caída reales
+        const r=ac.createBufferSource();r.buffer=ballBuf;const rg=ac.createGain();rg.gain.value=.75;r.connect(rg).connect(master);r.start(t+cs);
+        noise(t,dur,{type:'lowpass',f:260,q:.7,vol:.12,attack:.4});return}
+      const s=ac.createBufferSource();s.buffer=noiseBuf;s.loop=true;
+      const lp=ac.createBiquadFilter();lp.type='bandpass';lp.Q.value=1.2;lp.frequency.setValueAtTime(1700,t);lp.frequency.exponentialRampToValueAtTime(600,t+rim);
+      const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.32,t+.25);g.gain.setValueAtTime(.32,t+rim*.6);g.gain.exponentialRampToValueAtTime(.08,t+rim);g.gain.exponentialRampToValueAtTime(.001,t+land);
+      // vaivén del giro
+      const lfo=ac.createOscillator(),lg=ac.createGain();lfo.frequency.setValueAtTime(9,t);lfo.frequency.linearRampToValueAtTime(3,t+rim);lg.gain.value=.1;lfo.connect(lg).connect(g.gain);
+      s.connect(lp).connect(g).connect(master);s.start(t);s.stop(t+land+.1);lfo.start(t);lfo.stop(t+land+.1);
+      // rebotes en los trastes metálicos, cada vez más lentos y suaves
+      let k=rim;const n=14;for(let i=0;i<n;i++){const p=i/n,v=(1-p)*.9+.1;
+        noise(t+k,.03,{f:3200+Math.random()*1200,q:5,vol:.45*v});tone(t+k,1900+Math.random()*500,.04,{type:'triangle',vol:.08*v});
+        k+=(land-rim)/n*(.4+p*1.2)*(.8+Math.random()*.4);if(k>land-.05)break}
+      // cae en la casilla
+      noise(t+land,.08,{f:2200,q:3,vol:.6});tone(t+land,1400,.09,{type:'triangle',vol:.14});noise(t+land+.09,.05,{f:2800,q:4,vol:.25});
+      // zumbido suave de la rueda hasta que se para
+      noise(t,dur,{type:'lowpass',f:260,q:.7,vol:.12,attack:.4});
+    }
+  };
+  return api;
+})();

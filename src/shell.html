@@ -14,6 +14,10 @@ body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;disp
 nav{width:240px;flex-shrink:0;background:var(--panel);display:flex;flex-direction:column;box-shadow:4px 0 12px rgba(0,0,0,.25);z-index:2}
 .logo{height:60px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:18px;border-bottom:1px solid var(--line)}
 .logo svg{width:26px;height:26px}
+.snd{margin-left:auto;width:32px;height:32px;border:0;border-radius:6px;background:var(--bg);color:var(--muted);cursor:pointer;display:grid;place-items:center}
+.snd:hover{color:#fff}
+.snd svg{width:18px;height:18px}
+.snd.off{color:#fe2247}
 .group{margin:14px 12px;background:var(--panel2);border-radius:8px;overflow:hidden}
 .ghead{display:flex;align-items:center;gap:10px;padding:12px 14px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
 .ghead svg{width:16px;height:16px;color:var(--muted)}
@@ -46,6 +50,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
   <div class="logo">
     <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="url(#fg)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="url(#fg)"/><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>
     <span>desempleo.com</span>
+    <button class="snd" id="snd" title="Sonido"></button>
   </div>
   <div class="group" id="grp">
     <div class="ghead" id="ghead">
@@ -75,6 +80,13 @@ const GAMES=[
 window.casinoWallet=(()=>{const K='casinoDemoBalance';let bal=100000;
   try{const v=localStorage.getItem(K);if(v!==null&&+v>=10)bal=+v}catch(e){}
   return{get:()=>bal,set(v){bal=Math.max(0,Math.round(v));try{localStorage.setItem(K,String(bal))}catch(e){}}}})();
+// sonido: activado por defecto, se recuerda si lo silencias
+window.casinoSound=(()=>{let m=false;try{m=localStorage.getItem('casinoDemoMute')==='1'}catch(e){}
+  return{get muted(){return m},set muted(v){m=v;try{localStorage.setItem('casinoDemoMute',v?'1':'0')}catch(e){}}}})();
+const sndBtn=document.getElementById('snd');
+function drawSnd(){const m=casinoSound.muted;sndBtn.classList.toggle('off',m);sndBtn.title=m?'Activar sonido':'Silenciar';
+  sndBtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z" fill="currentColor"/>${m?'<path d="M16 9l5 6M21 9l-5 6"/>':'<path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>'}</svg>`}
+sndBtn.onclick=()=>{casinoSound.muted=!casinoSound.muted;drawSnd()};drawSnd();
 const items=document.getElementById('items'),frame=document.getElementById('frame');
 GAMES.forEach(g=>{
   const b=document.createElement('button');b.className='item';b.dataset.id=g.id;

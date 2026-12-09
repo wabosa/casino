@@ -165,6 +165,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="sfx.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const fmt=c=>'€'+(c/100).toFixed(2);
@@ -283,7 +284,7 @@ function hidePeek(){$('peek').classList.remove('show')}
 
 /* ---------- habilidades ---------- */
 function useAbility(k){
-  if(!canUse(k))return;
+  if(!canUse(k))return;SFX.ability();
   if(k==='vis'){abil.vis=false;nextCard=rawDraw();showPeek(nextCard);toast('👁️ La próxima carta es '+nextCard.r+nextCard.s,true)}
   if(k==='fate'){const h=hands[0],x=Math.round(h.bet*FATE_EXTRA);balance-=x;h.extra=x;abil.fate=false;toast('🎲 Apuesta del destino: +'+fmt(x),true)}
   updateHands();controls();
@@ -315,7 +316,7 @@ async function dealTo(target,down=false){
   let cont;
   if(target==='dealer'){dealer.push(c);cont=$('dealer').querySelector('.cards')}
   else{hands[target].cards.push(c);cont=$('player').children[target].querySelector('.cards')}
-  const el=cardEl(c,down);cont.appendChild(el);layout(cont,cont.children.length);flyIn(el,cont);
+  const el=cardEl(c,down);cont.appendChild(el);SFX.card();layout(cont,cont.children.length);flyIn(el,cont);
   updateHands();await sleep(320);return c;
 }
 async function startRound(){
@@ -323,13 +324,13 @@ async function startRound(){
   if(b<=0)return toast('Introduce un importe de apuesta');
   if(b>balance)return toast('Saldo insuficiente');
   $('winbox').classList.remove('show');
-  balance-=b;phase='dealing';insurance=0;holeHidden=true;acted=false;nextCard=null;hidePeek();
+  SFX.chip();balance-=b;phase='dealing';insurance=0;holeHidden=true;acted=false;nextCard=null;hidePeek();
   // las habilidades se sortean después de fijar la apuesta
   abil=null;$('abanner').classList.remove('show');
   if(rnd()<ABILITY_CHANCE){
     const order=['sc','vis','fate'].sort(()=>rnd()-.5);
     abil={sc:true,vis:true,fate:true,order};
-    $('abanner').classList.add('show');
+    $('abanner').classList.add('show');SFX.ability();
   }
   hands=[{cards:[],bet:b,done:false,result:null}];active=0;dealer=[];
   $('player').innerHTML='';$('dealer').querySelector('.cards').innerHTML='';newHandNode();controls();
@@ -345,7 +346,7 @@ async function afterPeek(){
   phase='player';updateHands();controls();
 }
 async function revealHole(){
-  holeHidden=false;$('dealer').querySelectorAll('.card')[1]?.classList.remove('down');updateHands();await sleep(450);
+  holeHidden=false;SFX.flip();$('dealer').querySelectorAll('.card')[1]?.classList.remove('down');updateHands();await sleep(450);
 }
 async function nextHand(){
   hands[active].done=true;
@@ -375,7 +376,10 @@ function settle(){
     else if(p===d){h.result='push';ret+=h.bet+x}
     else h.result='lose';
   });
-  ret=Math.round(ret);balance+=ret;phase='idle';active=-1;nextCard=null;hidePeek();updateHands();controls();
+  ret=Math.round(ret);balance+=ret;
+  {const r=hands.map(h=>h.result);const bj=hands.length===1&&isBJ(hands[0].cards)&&r[0]==='win';
+   (bj?SFX.bigWin:r.includes('win')?SFX.win:r.every(x=>x==='push')?SFX.push:r.includes('push')?SFX.push:SFX.lose)()}
+phase='idle';active=-1;nextCard=null;hidePeek();updateHands();controls();
   if(ret>0){$('winmult').textContent=(ret/staked).toFixed(2)+'x';$('winamt').textContent=fmt(ret);$('winbox').classList.add('show');
     setTimeout(()=>$('winbox').classList.remove('show'),2500)}
 }
@@ -392,11 +396,11 @@ $('hit').onclick=async()=>{
 };
 $('stand').onclick=async()=>{if(phase!=='player')return;phase='busy';acted=true;controls();await nextHand();if(phase==='busy')phase='player';controls()};
 $('double').onclick=async()=>{
-  if($('double').disabled)return;const h=hands[active];balance-=h.bet;h.bet*=2;phase='busy';acted=true;controls();updateHands();
+  if($('double').disabled)return;const h=hands[active];SFX.chip();balance-=h.bet;h.bet*=2;phase='busy';acted=true;controls();updateHands();
   await dealTo(active);await checkBust();await nextHand();if(phase==='busy')phase='player';controls();
 };
 $('split').onclick=async()=>{
-  if($('split').disabled)return;const h=hands[0];balance-=h.bet;phase='busy';acted=true;controls();
+  if($('split').disabled)return;const h=hands[0];SFX.chip();balance-=h.bet;phase='busy';acted=true;controls();
   const c2=h.cards.pop(),aces=c2.r==='A';
   const n0=$('player').children[0],moved=n0.querySelector('.cards').lastElementChild;
   const n1=newHandNode();n1.querySelector('.cards').appendChild(moved);
@@ -408,7 +412,7 @@ $('split').onclick=async()=>{
 };
 $('insYes').onclick=async()=>{
   const cost=Math.round(hands[0].bet/2);if(cost>balance){toast('Saldo insuficiente');return}
-  balance-=cost;insurance=cost;phase='busy';controls();await afterPeek();
+  SFX.chip();balance-=cost;insurance=cost;phase='busy';controls();await afterPeek();
 };
 $('insNo').onclick=async()=>{phase='busy';controls();await afterPeek()};
 $('half').onclick=()=>{$('bet').value=(betCents()/200).toFixed(2);controls()};
