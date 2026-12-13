@@ -23,7 +23,14 @@ header{display:flex;justify-content:space-between;align-items:center;padding:12p
 .chipbtn.sel{outline:2px solid #fff;outline-offset:2px;transform:translateY(-2px)}
 .field{background:var(--bg);border:2px solid var(--line);border-radius:6px;padding:10px 12px;font-weight:700;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
 .field span{color:var(--muted);font-weight:600}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.betrow{display:flex;background:var(--line);border-radius:6px;padding:2px;gap:2px}
+.betrow .field{flex:1;min-width:0;border-radius:4px;padding:8px 10px}
+.betrow button{background:var(--line);border:0;color:#fff;font:700 13px Inter,sans-serif;width:44px;border-radius:4px;cursor:pointer}
+.betrow button:hover:not(:disabled){background:var(--line2)}
+.betrow button:disabled{opacity:.45;cursor:not-allowed}
+.field.over{border-color:var(--red)}.field.over b{color:var(--red)}
+.play.short{background:var(--line);color:var(--muted);box-shadow:none;font-size:14px}
 .ghost.rep{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px;font-variant-numeric:tabular-nums}
 .ghost.rep svg{width:15px;height:15px}
 .ghost{background:var(--line);border:0;color:#fff;font:700 13px Inter,sans-serif;padding:10px;border-radius:6px;cursor:pointer}
@@ -52,7 +59,7 @@ canvas{width:100%;height:100%;display:block}
 .winbox.show{opacity:1;transform:scale(1)}
 .winbox i{height:2px;width:60%;background:var(--line)}
 .winbox small{font-size:15px}
-.table{position:relative;display:grid;grid-template-columns:1.25fr repeat(12,1fr) 1.1fr;grid-template-rows:repeat(3,50px) 42px 42px;gap:4px;width:100%;max-width:820px;user-select:none}
+.table{touch-action:none;position:relative;display:grid;grid-template-columns:1.25fr repeat(12,1fr) 1.1fr;grid-template-rows:repeat(3,50px) 42px 42px;gap:4px;width:100%;max-width:820px;user-select:none}
 .cell{border:0;border-radius:5px;color:#fff;font:700 15px Inter,sans-serif;cursor:pointer;position:relative;display:grid;place-items:center;transition:opacity .15s,filter .15s}
 .cell.red{background:var(--red)}.cell.black{background:var(--black)}.cell.green{background:var(--zero)}
 .cell.out{background:transparent;border:2px solid var(--line);color:#fff}
@@ -82,7 +89,7 @@ canvas{width:100%;height:100%;display:block}
 .nbr button{width:24px;height:24px;border:0;border-radius:5px;background:var(--line);color:#fff;font:800 14px Inter,sans-serif;cursor:pointer}
 .nbr button:hover:not(:disabled){background:var(--line2)}
 .nbr b{color:#fff;min-width:12px;text-align:center}
-.race{display:grid;grid-template-columns:repeat(18,1fr) 1.4fr;grid-template-rows:30px 34px 30px;gap:3px}
+.race{touch-action:none;display:grid;grid-template-columns:repeat(18,1fr) 1.4fr;grid-template-rows:30px 34px 30px;gap:3px}
 .rn{border:0;border-radius:4px;color:#fff;font:700 11px Inter,sans-serif;cursor:pointer;padding:0;transition:filter .15s,opacity .15s}
 .rn.red{background:var(--red)}.rn.black{background:var(--black)}.rn.green{background:var(--zero);border-radius:4px 16px 16px 4px}
 .rn:hover{filter:brightness(1.25)}
@@ -123,18 +130,20 @@ canvas{width:100%;height:100%;display:block}
     <div class="lab">Valor de ficha <span id="chipval">€1.00</span></div>
     <div class="chips" id="chips"></div>
     <div class="lab">Apuesta total</div>
-    <div class="field"><b id="total">€0.00</b><span>EUR</span></div>
+    <div class="betrow">
+      <div class="field" id="totalBox"><b id="total">€0.00</b><span>EUR</span></div>
+      <button id="half" title="Dividir la apuesta entre 2">/2</button><button id="double" title="Doblar la apuesta">×2</button>
+    </div>
     <div class="row3">
       <button class="ghost" id="undo">Deshacer</button>
       <button class="ghost" id="clear">Limpiar</button>
-      <button class="ghost" id="double">×2</button>
     </div>
     <button class="ghost rep" id="repeat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.5 1.5v3h-3"/></svg><span id="repTxt">Repetir apuesta</span></button>
     <button class="play" id="spin">Girar</button>
     <div class="rules">
       <b>Pleno</b> 29:1 · <b>Caballo</b> 17:1 · <b>Calle</b> 11:1 · <b>Cuadro</b> 8:1 · <b>Seisena</b> 5:1 · <b>Columna/Docena</b> 2:1 · <b>Simples</b> 1:1<br>
       <span class="f">🔥 Antes de cada giro se encienden 1–5 números de fuego</span> que pagan de <b>50x</b> a <b>500x</b> a pleno.<br>
-      <b>Francesas</b> (en la pista): Vecinos del cero (9 fichas), Tercio (6), Huérfanos (5), Juego cero (4) y Vecinos de un número.<br>Pon la ficha sobre un número, en la línea entre dos (caballo), en el cruce de cuatro (cuadro) o en el borde inferior (calle / seisena)<br>Clic: poner ficha · Clic derecho: quitar · Espacio: girar · R: repetir
+      <b>Francesas</b> (en la pista): Vecinos del cero (9 fichas), Tercio (6), Huérfanos (5), Juego cero (4) y Vecinos de un número.<br>Pon la ficha sobre un número, en la línea entre dos (caballo), en el cruce de cuatro (cuadro) o en el borde inferior (calle / seisena)<br>Clic: poner ficha (mantén y arrastra para pintar) · Clic derecho: quitar (también arrastrando) · Espacio: girar · R: repetir
     </div>
   </aside>
 
@@ -224,8 +233,7 @@ const table=$('table'),cells={};
 function cell(key,html,cls,col,row){
   const d=document.createElement('button');d.className='cell '+cls;d.dataset.key=key;
   d.style.gridColumn=col;d.style.gridRow=row;d.innerHTML=html;table.appendChild(d);cells[key]=d;
-  d.addEventListener('click',()=>place(key));
-  d.addEventListener('contextmenu',e=>{e.preventDefault();remove(key)});
+  d.addEventListener('click',e=>{if(!e.detail)place(key)});            // teclado; ratón y dedo van por el pincel
   if(!key.startsWith('n:')){
     d.addEventListener('mouseenter',()=>{table.classList.add('dim');covers(key).forEach(n=>cells['n:'+n].classList.add('hl'))});
     d.addEventListener('mouseleave',()=>{table.classList.remove('dim');document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'))});
@@ -244,8 +252,7 @@ function spot(nums,kind){
   const key='x:'+nums.join('-'),d=document.createElement('button');
   d.className='spot';d.dataset.key=key;d.title=(kind==='t'?'Trío':{2:'Caballo',3:'Calle',4:'Cuadro',6:'Seisena'}[nums.length])+' '+nums.join('-');
   table.appendChild(d);cells[key]=d;spots.push({d,nums,kind});
-  d.addEventListener('click',()=>place(key));
-  d.addEventListener('contextmenu',e=>{e.preventDefault();remove(key)});
+  d.addEventListener('click',e=>{if(!e.detail)place(key)});            // teclado; ratón y dedo van por el pincel
   d.addEventListener('mouseenter',()=>{table.classList.add('dim');nums.forEach(n=>cells['n:'+n].classList.add('hl'))});
   d.addEventListener('mouseleave',()=>{table.classList.remove('dim');document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'))});
 }
@@ -286,6 +293,11 @@ let nbN=2;
 function neighbors(n){const i=ORDER.indexOf(n),a=[];for(let d=-nbN;d<=nbN;d++)a.push(ORDER[(i+d+37)%37]);return a}
 const nbBets=n=>neighbors(n).map(m=>[st(m),1]);
 const coversOf=list=>[...new Set(list.flatMap(([k])=>covers(k)))];
+function removeMany(list){
+  if(spinning)return;let any=false;
+  for(const[k,u]of list){if(!bets[k])continue;const a=Math.min(u*chip,bets[k]);bets[k]-=a;if(!bets[k])delete bets[k];undoStack.push([k,-a]);any=true}
+  if(any){SFX.chipOff();render()}
+}
 function placeMany(list,label){
   if(spinning)return;clearTimeout(clearTimer);clearRoundMarks();
   const add=list.map(([k,u])=>[k,u*chip]),tot=add.reduce((a,[,v])=>a+v,0);
@@ -299,7 +311,8 @@ const raceHL=(nums,on)=>{race.classList.toggle('dim',on);table.classList.toggle(
   document.querySelectorAll('.hl').forEach(x=>x.classList.remove('hl'));
   if(on)nums.forEach(n=>{cells['n:'+n]?.classList.add('hl');race.querySelector(`[data-n="${n}"]`)?.classList.add('hl')})};
 function raceBtn(el,getList,label){
-  el.addEventListener('click',()=>placeMany(getList(),label()));
+  el._list=getList;el._label=label;
+  el.addEventListener('click',e=>{if(!e.detail)placeMany(getList(),label())}); // ratón y dedo van por el pincel
   el.addEventListener('mouseenter',()=>raceHL(coversOf(getList()),true));
   el.addEventListener('mouseleave',()=>raceHL([],false));
 }
@@ -325,13 +338,52 @@ function render(){
       if(c.v===1000)s.style.color='#2a1a00';s.textContent=short(bets[k]);el.appendChild(s)}
   }
   $('total').textContent=fmt(totalBet());$('balance').textContent=fmt(balance);WALLET.save(balance);
-  const lock=spinning;['undo','clear','double','spin'].forEach(id=>$(id).disabled=lock);
+  const lock=spinning;['undo','clear','double','half','spin'].forEach(id=>$(id).disabled=lock);
+  const over=!lock&&totalBet()>balance;$('totalBox').classList.toggle('over',over);$('half').disabled=lock||!totalBet();
+  $('spin').classList.toggle('short',over);$('spin').disabled=lock||over;$('spin').textContent=over?'Saldo insuficiente':'Girar';
   $('undo').disabled=lock||!undoStack.length;$('clear').disabled=lock||!totalBet();
   const lt=Object.values(lastBets).reduce((a,b)=>a+b,0);
   $('repeat').disabled=lock||!lt;$('repTxt').textContent=lt?'Repetir apuesta · '+fmt(lt):'Repetir apuesta';
 }
 function toast(msg,ok){const t=$('toast');t.textContent=msg;t.classList.toggle('ok',!!ok);t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)}
 function clearRoundMarks(){winKeys.forEach(k=>cells[k]?.classList.remove('win'));winKeys=[];$('winbox').classList.remove('show')}
+/* ---------- pincel: mantén pulsado y arrastra para pintar fichas (clic derecho = borrar) ---------- */
+let paint=null;
+function paintAt(x,y){
+  if(!paint)return;
+  // si empezaste en un número/casilla solo pinta casillas; si empezaste entre números, solo zonas entre números
+  if(paint.race){ // pista francesa: si empezaste en un número pinta vecinos; si empezaste en una sección, solo secciones
+    const el=document.elementsFromPoint(x,y).find(e=>race.contains(e)&&e.classList.contains(paint.cls));
+    if(!el||paint.done.has(el))return;paint.done.add(el);
+    return paint.erase?removeMany(el._list()):placeMany(el._list(),el._label());
+  }
+  const el=document.elementsFromPoint(x,y).find(e=>table.contains(e)&&e.dataset.key&&e.classList.contains(paint.spot?'spot':'cell'));
+  if(!el||paint.done.has(el.dataset.key))return;
+  paint.done.add(el.dataset.key);paint.erase?remove(el.dataset.key):place(el.dataset.key);
+}
+race.addEventListener('contextmenu',e=>e.preventDefault());
+race.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.rn,.rsec');if(!el||spinning||(e.button!==0&&e.button!==2))return;
+  e.preventDefault();
+  paint={race:true,cls:el.classList.contains('rn')?'rn':'rsec',erase:e.button===2||e.ctrlKey,done:new Set(),from:undoStack.length,last:[e.clientX,e.clientY]};
+  paintAt(e.clientX,e.clientY);
+});
+table.addEventListener('contextmenu',e=>e.preventDefault());
+table.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('[data-key]');if(!el||spinning||(e.button!==0&&e.button!==2))return;
+  e.preventDefault();
+  paint={erase:e.button===2||e.ctrlKey,spot:el.classList.contains('spot'),done:new Set(),from:undoStack.length,last:[e.clientX,e.clientY]};
+  paintAt(e.clientX,e.clientY);
+});
+// recorre la línea entre el punto anterior y el actual para no saltarse casillas si mueves rápido
+function paintTo(x,y){const[px,py]=paint.last,n=Math.ceil(Math.hypot(x-px,y-py)/6);
+  for(let i=1;i<=n;i++)paintAt(px+(x-px)*i/n,py+(y-py)*i/n);if(paint)paint.last=[x,y]}
+addEventListener('pointermove',e=>{if(!paint)return;const c=e.getCoalescedEvents?.();(c&&c.length?c:[e]).forEach(c=>paintTo(c.clientX,c.clientY))});
+const endPaint=()=>{if(!paint)return;
+  const g=undoStack.splice(paint.from).flatMap(u=>u.g||[u]);if(g.length)undoStack.push(g.length>1?{g}:g[0]); // un trazo = un "Deshacer"
+  paint=null;render()};
+addEventListener('pointerup',endPaint);addEventListener('pointercancel',endPaint);addEventListener('blur',endPaint);
+
 function place(key){
   if(spinning)return;clearTimeout(clearTimer);clearRoundMarks();
   if(totalBet()+chip>balance)return toast('Saldo insuficiente');
@@ -349,11 +401,16 @@ let lastBets={},clearTimer=null;
 $('repeat').onclick=()=>{
   if(spinning)return;const lt=Object.values(lastBets).reduce((a,b)=>a+b,0);if(!lt)return;
   clearTimeout(clearTimer);clearRoundMarks();
-  if(totalBet()+lt>balance)return toast('Saldo insuficiente');
-  for(const k in lastBets){bets[k]=(bets[k]||0)+lastBets[k];undoStack.push([k,lastBets[k]])}SFX.chips(Math.min(5,Object.keys(lastBets).length+1));render();
+  // se deja repetir aunque no llegue el saldo: luego puedes dividir (/2) antes de girar
+  const g=[];for(const k in lastBets){bets[k]=(bets[k]||0)+lastBets[k];g.push([k,lastBets[k]])}undoStack.push({g});SFX.chips(Math.min(5,Object.keys(lastBets).length+1));render();
+  if(totalBet()>balance)toast('No tienes saldo suficiente');
 };
 $('double').onclick=()=>{const t=totalBet();if(!t)return;if(t*2>balance)return toast('Saldo insuficiente');
-  for(const k in bets){undoStack.push([k,bets[k]]);bets[k]*=2}SFX.chips(3);render()};
+  const g=[];for(const k in bets){g.push([k,bets[k]]);bets[k]*=2}undoStack.push({g});SFX.chips(3);render()};
+// /2: divide cada ficha de la mesa entre dos (redondea al céntimo; las que se quedan en 0 desaparecen)
+$('half').onclick=()=>{if(spinning||!totalBet())return;clearTimeout(clearTimer);clearRoundMarks();const g=[];
+  for(const k in bets){const n=Math.floor(bets[k]/2),d=bets[k]-n;g.push([k,-d]);if(n)bets[k]=n;else delete bets[k]}
+  undoStack.push({g});SFX.chipOff();render()};
 
 /* ---------- Rueda ---------- */
 const cv=$('wheel'),ctx=cv.getContext('2d'),S=400,C=S/2,SEG=Math.PI*2/37;
@@ -439,7 +496,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function spin(){
   if(spinning)return;const t=totalBet();
   if(!t)return toast('Coloca al menos una ficha');
-  if(t>balance)return toast('Saldo insuficiente');
+  if(t>balance)return toast('No tienes saldo suficiente');
   clearRoundMarks();
   clearTimeout(clearTimer);lastBets={...bets};
   spinning=true;balance-=t;lastResult=null;render();
