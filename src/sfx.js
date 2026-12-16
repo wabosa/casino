@@ -40,7 +40,53 @@ const SFX=(()=>{
   // choque cerámico de ficha: dos golpes cortos y agudos
   function clack(t,vol=1){noise(t,.045,{f:3800,q:3,vol:.55*vol});tone(t,2400+Math.random()*300,.05,{type:'triangle',vol:.12*vol});
     noise(t+.035,.035,{f:4600,q:4,vol:.3*vol});tone(t+.035,3100,.04,{type:'triangle',vol:.07*vol})}
+  /* ---------- Derby Crash: galope y público en bucle, al ritmo de la carrera ---------- */
+  let hoofBuf=null,race=null;
+  function makeHoof(){ // un casco contra la tierra: golpe grave + chasquido de arena
+    const sr=ac.sampleRate,n=Math.floor(sr*.13);hoofBuf=ac.createBuffer(1,n,sr);const d=hoofBuf.getChannelData(0);let ph=0,lp=0;
+    for(let i=0;i<n;i++){const t=i/sr;ph+=2*Math.PI*(70+110*Math.exp(-t*45))/sr;lp+=.22*((Math.random()*2-1)-lp);
+      d[i]=(Math.sin(ph)*.8*Math.exp(-t*30)+lp*1.5*Math.exp(-t*48))*Math.min(1,t/.002)}
+  }
+  function hoof(t,vol,rate,pan){const b=ac.createBufferSource();b.buffer=hoofBuf;b.playbackRate.value=rate;const g=ac.createGain();g.gain.value=vol;
+    let out=g;if(ac.createStereoPanner){out=ac.createStereoPanner();out.pan.value=pan;g.connect(out)}
+    b.connect(g);out.connect(race.bus);b.start(t)}
+  // stride: segundos por zancada · hoof/crowd: volumen del galope y del público
+  const MODES={ready:{stride:0,hoof:0,crowd:.05},run:{stride:.5,hoof:.3,crowd:.08},sprint:{stride:.36,hoof:.65,crowd:.42},end:{stride:0,hoof:0,crowd:.5},off:{stride:0,hoof:0,crowd:0}};
+  function raceTick(){
+    if(!race)return;const now=ac.currentTime,silent=muted()||document.hidden;
+    race.bus.gain.setTargetAtTime(silent?0:1,now,.04);
+    const m=MODES[race.mode];
+    if(!m.stride||silent){race.next=race.next.map((_,i)=>now+.05+i*.083);return}
+    for(let i=0;i<5;i++){
+      if(!race.alive(i)){race.next[i]=now+.1;continue}
+      while(race.next[i]<now+.22){const t=Math.max(now,race.next[i]),st=m.stride*(1+i*.017),v=m.hoof*(.8+Math.random()*.35);
+        // galope a tres tiempos: ta-ta-tám y pausa
+        hoof(t,v*.6,1.2+i*.04,(i-2)*.22);hoof(t+st*.2,v*.75,1.08+i*.04,(i-2)*.22);hoof(t+st*.4,v,.9+i*.04,(i-2)*.22);race.next[i]=t+st}
+    }
+  }
+  let lastCash=-1,lastFall=-1; // evita que varios a la vez suenen amontonados
   const api={
+    // alive(i): si el caballo i sigue corriendo
+    raceStart(alive){if(!ok())return;api.raceStop(0);if(!hoofBuf)makeHoof();const t=ac.currentTime;
+      const bus=ac.createGain(),crowd=ac.createGain(),src=ac.createBufferSource(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
+      bus.connect(master);src.buffer=noiseBuf;src.loop=true;f1.type='bandpass';f1.frequency.value=750;f1.Q.value=.6;f2.type='lowpass';f2.frequency.value=2200;
+      crowd.gain.value=0;src.connect(f1).connect(f2).connect(crowd).connect(bus);
+      lfo.frequency.value=.7;lg.gain.value=140;lfo.connect(lg).connect(f1.frequency); // murmullo que sube y baja
+      src.start(t);lfo.start(t);
+      race={bus,crowd,src,lfo,alive,mode:'ready',next:[0,1,2,3,4].map(i=>t+i*.083),timer:setInterval(raceTick,80)};api.raceMode('ready')},
+    raceMode(m){if(!race)return;race.mode=m;race.crowd.gain.setTargetAtTime(MODES[m].crowd,ac.currentTime,m==='sprint'?.5:m==='end'?.08:.3);raceTick()},
+    raceStop(fade=.6){if(!race)return;const r=race,t=ac.currentTime;race=null;clearInterval(r.timer);r.bus.gain.cancelScheduledValues(t);r.bus.gain.setTargetAtTime(0,t,Math.max(.01,fade/3));r.src.stop(t+fade+.1);r.lfo.stop(t+fade+.1);setTimeout(()=>r.bus.disconnect(),(fade+.3)*1000)},
+    pick(on){if(!ok())return;const t=ac.currentTime;tone(t,on?620:440,.07,{type:'triangle',vol:.14})},
+    count(){if(!ok())return;const t=ac.currentTime;tone(t,660,.16,{type:'triangle',vol:.26})},
+    // salida: campana del hipódromo y cajones que se abren
+    gate(){if(!ok())return;const t=ac.currentTime;for(let k=0;k<3;k++)[1,2.01,2.76,4.1].forEach((r,i)=>tone(t+k*.13,880*r,.5,{vol:.12/(i+1),attack:.002}));
+      noise(t,.09,{f:1500,q:1.2,vol:.5});noise(t+.05,.12,{type:'lowpass',f:500,vol:.5})},
+    // caída: golpe seco y "uuuh" del público
+    fall(){if(!ok())return;const t=ac.currentTime;if(t-lastFall<.12)return;lastFall=t;tone(t,130,.3,{vol:.4,to:42});noise(t,.22,{type:'lowpass',f:700,f2:160,vol:.5});noise(t+.09,.12,{type:'lowpass',f:500,vol:.3});noise(t+.08,.75,{f:620,f2:330,q:2.2,vol:.22,attack:.16})},
+    sprint(){if(!ok())return;const t=ac.currentTime;tone(t,220,.7,{type:'sawtooth',vol:.06,to:880,attack:.1});noise(t,.8,{f:500,f2:3200,q:.8,vol:.22,attack:.35})},
+    // retirar dinero: monedas (si retiras varios a la vez suena una sola vez)
+    cash(){if(!ok())return;const t=ac.currentTime;if(t-lastCash<.08)return;lastCash=t;[1319,1760,2637].forEach((f,i)=>tone(t+i*.055,f,.3,{type:'triangle',vol:.2}));noise(t,.04,{f:6000,q:2,vol:.18})},
+    fireworks(){if(!ok())return;const t=ac.currentTime;for(let i=0;i<4;i++){const k=t+i*.25+Math.random()*.06;noise(k,.35,{type:'lowpass',f:900,f2:120,vol:.35});noise(k+.1,.35,{f:5000,q:.6,vol:.07,attack:.05})}},
     chip(){if(!ok())return;chipBuf?chipSample():clack(ac.currentTime)},
     chipOff(){if(!ok())return;clack(ac.currentTime,.5)},
     chips(n=3){if(!ok())return;if(chipBuf)return chipSample();for(let i=0;i<n;i++)clack(ac.currentTime+i*.06,.8)},

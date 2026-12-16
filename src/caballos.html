@@ -160,6 +160,7 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="sfx.js"></script>
 <script>
 /* ---------- Matemática y ventaja de la casa ----------
    - Cada caballo tiene un 3% de caer en la salida (1.00×).
@@ -278,7 +279,7 @@ $('hlist').addEventListener('click',e=>{
   const r=e.target.closest('.hrow');if(!r||phase!=='idle')return;
   const h=+r.dataset.h;
   if(!sel.has(h)&&sel.size>=MAX_PICK)return toast('Solo puedes apostar a '+MAX_PICK+' caballos');
-  sel.has(h)?sel.delete(h):sel.add(h);renderAll();
+  sel.has(h)?sel.delete(h):sel.add(h);SFX.pick(sel.has(h));renderAll();
 });
 function renderAll(){
   renderList();
@@ -310,22 +311,23 @@ async function start(){
   if(amt*sel.size>balance)return toast('Saldo insuficiente');
   balance-=amt*sel.size;bets={};for(const h of sel)bets[h]={amt,status:'run'};
   race=makeRace();race.fallen=new Set();x=1;fi=0;
+  SFX.chip();SFX.raceStart(i=>race&&!race.fallen.has(i));
   $('winbox').classList.remove('show');$('result').classList.remove('show');
   HORSES.forEach((_,i)=>{const el=$('horse'+i);el.className='horse';pos[i]=.115;el.style.left='11.5%'});
   $('bigx').className='bigx';$('mult').textContent='1.00×';$('phase').textContent='PREPARADOS';
   phase='countdown';renderAll();
-  for(const n of ['3','2','1']){$('count').textContent=n;$('count').classList.add('show');await sleep(600)}
+  for(const n of ['3','2','1']){$('count').textContent=n;$('count').classList.add('show');SFX.count();await sleep(600)}
   $('count').classList.remove('show');
-  $('phase').textContent='EN CARRERA';phase='running';t0=performance.now();renderAll();
+  $('phase').textContent='EN CARRERA';phase='running';t0=performance.now();SFX.gate();SFX.raceMode('run');renderAll();
 }
 function fall(h){
   cityPulse=Math.max(cityPulse,.5);
-  race.fallen.add(h);$('horse'+h).classList.add('fell');
+  race.fallen.add(h);SFX.fall();$('horse'+h).classList.add('fell');
   const b=bets[h];if(b&&b.status==='run'){b.status='fell';toast(`💥 ${HORSES[h].n} se ha caído`)}
 }
 function cashOut(h){
   const b=bets[h];if(!b||b.status!=='run'||(phase!=='running'&&phase!=='sprint'))return;
-  const m=fl2(x);b.status='cash';b.mult=m;b.win=Math.floor(b.amt*m);balance+=b.win;
+  SFX.cash();const m=fl2(x);b.status='cash';b.mult=m;b.win=Math.floor(b.amt*m);balance+=b.win;
   $('horse'+h).classList.add('cashed');$('chip'+h).textContent=m.toFixed(2)+'×';
   toast(`${HORSES[h].n}: retirado a ${m.toFixed(2)}× (+${fmt(b.win)})`,true);renderAll();
 }
@@ -346,6 +348,10 @@ function finish(){
     $('winmult').textContent=Math.max(...paid.map(b=>b.mult)).toFixed(2)+'×';$('winamt').textContent=fmt(totalWin);
     $('winbox').classList.add('show');setTimeout(()=>$('winbox').classList.remove('show'),2600);
   }
+  // final: ovación y fuegos si hay ganador; música según cómo te ha ido
+  SFX.raceMode(w!==null?'end':'ready');if(w!==null)SFX.fireworks();
+  if(w!==null&&bets[w]?.status==='won')(race.F>=10?SFX.bigWin:SFX.win)();else if(!totalWin)SFX.lose();
+  setTimeout(()=>SFX.raceStop(1),1300);
   history.unshift({F:race.F,w});history=history.slice(0,10);
   $('hist').innerHTML=history.map(r=>`<div class="pill${r.F>=10?' big':''}"><i style="background:${r.w!==null?HORSES[r.w].c:'#557086'}"></i>${r.F.toFixed(2)}×</div>`).join('');
   renderAll();
@@ -453,7 +459,7 @@ function loop(now){
     if(fi>=race.falls.length){
       x=Math.max(1,race.y);
       if(race.winner===null){finish()}
-      else{phase='sprint';ts=now;sprintFrom=pos[race.winner];$('horse'+race.winner).classList.add('sprint');
+      else{phase='sprint';SFX.sprint();SFX.raceMode('sprint');ts=now;sprintFrom=pos[race.winner];$('horse'+race.winner).classList.add('sprint');
         $('bigx').className='bigx sprint';$('phase').textContent='🔥 ¡SPRINT!'}
     }
   }else if(phase==='sprint'){
