@@ -64,10 +64,21 @@ const SFX=(()=>{
         hoof(t,v*.6,1.2+i*.04,(i-2)*.22);hoof(t+st*.2,v*.75,1.08+i*.04,(i-2)*.22);hoof(t+st*.4,v,.9+i*.04,(i-2)*.22);race.next[i]=t+st}
     }
   }
+  // audios propios de Lamine: solo los carga Derby Crash (api.loadLamine)
+  let lamRun=null,lamWin=null,winSrc=null;
+  function stopWin(){if(winSrc){clearInterval(winSrc.iv);try{winSrc.s.stop()}catch(e){}winSrc=null}}
   let lastCash=-1,lastFall=-1; // evita que varios a la vez suenen amontonados
   const api={
+    loadLamine(){if(!ac)return;const get=(u,f)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(f).catch(()=>{});
+      get(window.LAMINE_RUN_SRC||'assets/lamine-corriendo.m4a',b=>{lamRun=b});get(window.LAMINE_WIN_SRC||'assets/lamine-gana.m4a',b=>{lamWin=b})},
+    // de fondo mientras corre; se repite si la carrera dura más que el audio
+    themeStart(){if(!race||!lamRun||race.theme)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=lamRun;s.loop=true;g.gain.value=.9;s.connect(g).connect(race.bus);s.start();race.theme={s,g}},
+    themeStop(fade=.25){if(!race||!race.theme)return;const {s,g}=race.theme,t=ac.currentTime;race.theme=null;g.gain.setTargetAtTime(0,t,fade/3);s.stop(t+fade+.1)},
+    // devuelve false si no está cargado, para que suene la victoria normal
+    lamineWin(){if(!ok())return true;if(!lamWin)return false;stopWin();const s=ac.createBufferSource(),g=ac.createGain();s.buffer=lamWin;g.gain.value=1.2;s.connect(g).connect(master);s.start();
+      winSrc={s,iv:setInterval(()=>{if(muted())stopWin()},100)};const me=winSrc;s.onended=()=>{clearInterval(me.iv);if(winSrc===me)winSrc=null};return true},
     // alive(i): si el caballo i sigue corriendo
-    raceStart(alive){if(!ok())return;api.raceStop(0);if(!hoofBuf)makeHoof();const t=ac.currentTime;
+    raceStart(alive){stopWin();if(!ok())return;api.raceStop(0);if(!hoofBuf)makeHoof();const t=ac.currentTime;
       const bus=ac.createGain(),crowd=ac.createGain(),src=ac.createBufferSource(),f1=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),lfo=ac.createOscillator(),lg=ac.createGain();
       bus.connect(master);src.buffer=noiseBuf;src.loop=true;f1.type='bandpass';f1.frequency.value=750;f1.Q.value=.6;f2.type='lowpass';f2.frequency.value=2200;
       crowd.gain.value=0;src.connect(f1).connect(f2).connect(crowd).connect(bus);
@@ -75,7 +86,7 @@ const SFX=(()=>{
       src.start(t);lfo.start(t);
       race={bus,crowd,src,lfo,alive,mode:'ready',next:[0,1,2,3,4].map(i=>t+i*.083),timer:setInterval(raceTick,80)};api.raceMode('ready')},
     raceMode(m){if(!race)return;race.mode=m;race.crowd.gain.setTargetAtTime(MODES[m].crowd,ac.currentTime,m==='sprint'?.5:m==='end'?.08:.3);raceTick()},
-    raceStop(fade=.6){if(!race)return;const r=race,t=ac.currentTime;race=null;clearInterval(r.timer);r.bus.gain.cancelScheduledValues(t);r.bus.gain.setTargetAtTime(0,t,Math.max(.01,fade/3));r.src.stop(t+fade+.1);r.lfo.stop(t+fade+.1);setTimeout(()=>r.bus.disconnect(),(fade+.3)*1000)},
+    raceStop(fade=.6){if(!race)return;const r=race,t=ac.currentTime;race=null;clearInterval(r.timer);r.bus.gain.cancelScheduledValues(t);r.bus.gain.setTargetAtTime(0,t,Math.max(.01,fade/3));r.src.stop(t+fade+.1);if(r.theme)r.theme.s.stop(t+fade+.1);r.lfo.stop(t+fade+.1);setTimeout(()=>r.bus.disconnect(),(fade+.3)*1000)},
     pick(on){if(!ok())return;const t=ac.currentTime;tone(t,on?620:440,.07,{type:'triangle',vol:.14})},
     count(){if(!ok())return;const t=ac.currentTime;tone(t,660,.16,{type:'triangle',vol:.26})},
     // salida: campana del hipódromo y cajones que se abren

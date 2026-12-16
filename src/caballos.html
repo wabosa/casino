@@ -304,6 +304,8 @@ const autoX=()=>{const v=parseFloat($('auto').value);return v>=1.01?v:null};
 const posFor=m=>.115+.57*(1-Math.exp(-Math.log(m)/1.3));
 
 /* ---------- carrera ---------- */
+const LAMINE=4;let lamineSolo=false; // solo apostaste a Lamine: suena su audio
+SFX.loadLamine();
 async function start(){
   const amt=betCents();
   if(!sel.size)return toast('Elige al menos un caballo');
@@ -311,6 +313,7 @@ async function start(){
   if(amt*sel.size>balance)return toast('Saldo insuficiente');
   balance-=amt*sel.size;bets={};for(const h of sel)bets[h]={amt,status:'run'};
   race=makeRace();race.fallen=new Set();x=1;fi=0;
+  lamineSolo=sel.size===1&&sel.has(LAMINE);
   SFX.chip();SFX.raceStart(i=>race&&!race.fallen.has(i));
   $('winbox').classList.remove('show');$('result').classList.remove('show');
   HORSES.forEach((_,i)=>{const el=$('horse'+i);el.className='horse';pos[i]=.115;el.style.left='11.5%'});
@@ -318,11 +321,11 @@ async function start(){
   phase='countdown';renderAll();
   for(const n of ['3','2','1']){$('count').textContent=n;$('count').classList.add('show');SFX.count();await sleep(600)}
   $('count').classList.remove('show');
-  $('phase').textContent='EN CARRERA';phase='running';t0=performance.now();SFX.gate();SFX.raceMode('run');renderAll();
+  $('phase').textContent='EN CARRERA';phase='running';t0=performance.now();SFX.gate();SFX.raceMode('run');if(lamineSolo)SFX.themeStart();renderAll();
 }
 function fall(h){
   cityPulse=Math.max(cityPulse,.5);
-  race.fallen.add(h);SFX.fall();$('horse'+h).classList.add('fell');
+  race.fallen.add(h);SFX.fall();if(h===LAMINE)SFX.themeStop();$('horse'+h).classList.add('fell');
   const b=bets[h];if(b&&b.status==='run'){b.status='fell';toast(`💥 ${HORSES[h].n} se ha caído`)}
 }
 function cashOut(h){
@@ -349,8 +352,10 @@ function finish(){
     $('winbox').classList.add('show');setTimeout(()=>$('winbox').classList.remove('show'),2600);
   }
   // final: ovación y fuegos si hay ganador; música según cómo te ha ido
-  SFX.raceMode(w!==null?'end':'ready');if(w!==null)SFX.fireworks();
-  if(w!==null&&bets[w]?.status==='won')(race.F>=10?SFX.bigWin:SFX.win)();else if(!totalWin)SFX.lose();
+  SFX.themeStop();
+  const suyo=lamineSolo&&w===LAMINE&&SFX.lamineWin(); // su audio sustituye a la música de victoria
+  SFX.raceMode(w!==null&&!suyo?'end':'ready');if(w!==null&&!suyo)SFX.fireworks();
+  if(suyo);else if(w!==null&&bets[w]?.status==='won')(race.F>=10?SFX.bigWin:SFX.win)();else if(!totalWin)SFX.lose();
   setTimeout(()=>SFX.raceStop(1),1300);
   history.unshift({F:race.F,w});history=history.slice(0,10);
   $('hist').innerHTML=history.map(r=>`<div class="pill${r.F>=10?' big':''}"><i style="background:${r.w!==null?HORSES[r.w].c:'#557086'}"></i>${r.F.toFixed(2)}×</div>`).join('');
