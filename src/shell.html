@@ -43,9 +43,31 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
   .items{display:flex!important;gap:4px;padding:6px}
   .item{padding:6px 10px;white-space:nowrap}
 }
+/* aviso al entrar en la página */
+#aviso{margin:auto;width:min(641px,calc(100vw - 24px));max-width:none;max-height:none;padding:24px;background:#000;border:2px solid #fff;color:#000;overflow:visible}
+#aviso::backdrop{background:rgba(0,0,0,.7)}
+#aviso .in{position:relative;background:#fff;min-height:305px;padding:56px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:Inter,system-ui,sans-serif;font-weight:700}
+#aviso h2{font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.3px;margin:0 0 18px}
+#aviso p{font-size:17px;line-height:1.2;margin:0 0 18px}
+#aviso p:last-of-type{margin:0}
+#aviso a{color:inherit;text-decoration:none}
+#aviso button{position:absolute;top:10px;right:10px;width:30px;height:30px;padding:0;border:1px solid #222;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;cursor:pointer}
+#aviso button:hover{background:#eee}
+#aviso button:focus{outline:none}#aviso button:focus-visible{outline:2px solid #ff7a00;outline-offset:2px}
+@media(max-width:520px){#aviso{padding:14px}#aviso h2{font-size:23px}#aviso p{font-size:15px}}
 </style>
 </head>
 <body>
+<dialog id="aviso" aria-labelledby="avisoT"><div class="in">
+  <button id="avisoX" aria-label="Cerrar"><svg viewBox="0 0 14 14" width="14" height="14" stroke="currentColor" stroke-width="2.4"><path d="M2 2l10 10M12 2L2 12"/></svg></button>
+  <h2 id="avisoT">El éxito es una consecuencia del joseo</h2>
+  <p>Solo para mayores de 18 años</p>
+  <p><a href="https://www.juegoseguro.es" target="_blank" rel="noopener">www.juegoseguro.es</a></p>
+</div></dialog>
+<script>
+// aviso de inicio: sale cada vez que se abre la página; se cierra con la X, con Esc o solo a los 7 segundos
+{const a=document.getElementById('aviso');document.getElementById('avisoX').onclick=()=>a.close();a.showModal();setTimeout(()=>a.close(),7000)}
+</script>
 <nav>
   <div class="logo">
     <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10.5" stroke="url(#fg)" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="url(#fg)"/><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>
