@@ -79,6 +79,17 @@ button:disabled{opacity:.45;cursor:not-allowed}
   .shoe{width:46px;height:66px;right:14px}
   .handsrow{gap:24px;min-height:120px}
   .mid{font-size:12px}
+  input,select{font-size:16px}
+  button{touch-action:manipulation}
+}
+/* móvil: mesa más baja y los botones de jugar justo debajo, sin tener que bajar */
+@media(max-width:600px){
+  header{padding:10px 14px}
+  .table{min-height:clamp(250px,calc(100vh - 245px),330px);padding:14px 10px} /* en móviles bajitos la mesa encoge para que Apostar se vea */
+  .side{padding:12px;gap:10px}
+  .side .lab,.side .betrow{order:1}
+  .side .note,.side .rules{order:2}
+  .act{min-height:46px}
 }
 .fx{background:var(--fireg);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
 .note{font-size:12px;line-height:1.6;background:var(--bg);border-radius:6px;padding:10px 12px}
