@@ -264,11 +264,11 @@ window.ARTE=(()=>{
       delante:P('M86 56h22L97 72Z','#ff6fa8','opacity=".95"')+L('M97 72v18M90 91h14','#eaf4fb',2)+L('M99 64L109 46','#fff',1.5)+P('M101 48q4-9 15-5q0 7-8 8Z','#5ce1ff')+C(91,56,3.5,'#ffb700')+C(95,84,5.5,PIEL.d)}),
     banca:()=>gente({s:'#f2b233',top:'#10161a',ancho:4,ropa:SOLAPAS('#1b242b','#fff')+rep(5,i=>L(`M${22+i*5} ${84-i*1.5}v18`,'#fff',.6,'opacity=".25"')+L(`M${98-i*5} ${84-i*1.5}v18`,'#fff',.6,'opacity=".25"'))+CORBATA(FIRE),ojos:'brasa',boca:'lado',cejas:'firmes',cc:'#8a5200',pelo:P('M44 24Q60 18 76 24L74 -4H46Z','#141b20')+R(44.5,14,31,7,'#ff5a00')+E(60,25,29,5,'#141b20'),
       delante:L('M44 34q1 12 0 20','#fff',1.6,'opacity=".4"')+[[88,0],[88,1],[88,2],[88,3],[102,0],[102,1]].map(([x,i])=>E(x,97-i*5,9,3.6,['#fe2247','#1475e1','#00a301','#ffb700'][(i+(x>90?2:0))%4])+E(x,95.8-i*5,9,3.3,'#fff','opacity=".25"')).join('')}),
-    joseador:()=>gente({s:'b',top:'#14100e',ancho:6,ropa:'',ojos:'brasa',boca:'lado',cejas:'firmes',cc:'#20140c',
+    joseador:()=>gente({s:'b',top:'#111113',ancho:6,ropa:'',ojos:'brasa',boca:'lado',cejas:'firmes',cc:'#20140c',
       detras:'<g class="tras">'+P('M60 -12C72 6 92 4 96 26C108 30 112 52 104 70C112 78 110 92 104 101H16C8 92 8 78 16 70C8 52 12 30 24 26C28 6 48 6 60 -12Z','url(#a-fuego)')+P('M60 4C68 16 84 18 87 34C97 42 98 58 92 72C98 82 96 94 92 101H28C24 94 22 82 28 72C22 58 23 42 33 34C36 18 52 16 60 4Z','#ffd34d','opacity=".75"')+'</g>',
-      pelo:P('M60 5C84 4 94 24 91 46C89 64 84 74 73 81L66 72C75 66 79 58 79.5 46C80 28 72 21 60 21S40 28 40.5 46C41 58 45 66 54 72L47 81C36 74 31 64 29 46C26 24 36 4 60 5Z','#33281f')+P('M60 5C84 4 94 24 91 46C89 64 84 74 73 81L70 77.5C82 68 86 54 85 40C83 22 74 13 60 13Z','#000','opacity=".28"')+
-        P('M41 39C42 26 50 21 60 21S78 26 79 39Q60 30 41 39Z','#000','opacity=".5"')+L('M54 72C45 66 41 58 40.5 46C40 28 48 21 60 21S80 28 79.5 46C79 58 75 66 66 72','#ff8a00',1.8)+L('M36 26q6-12 18-15M33 44q0 14 7 24','#fff',1.2,'opacity=".16"')+L('M50 78v14M70 78v14','#e8eef2',2)+C(50,93,1.5,'#ffb700')+C(70,93,1.5,'#ffb700'),
-      delante:L('M45 80Q60 102 75 80','#ffd34d',2.6,'stroke-dasharray="2.5 2.5"')+C(60,92,8,'url(#a-fuego)','stroke="#fff" stroke-width="1.6" stroke-dasharray="3 2.2"')+T(60,95.6,10,'J','#fff')})
+      pelo:P('M60 5C84 4 94 24 91 46C89 64 84 74 73 81L66 72C75 66 79 58 79.5 46C80 28 72 21 60 21S40 28 40.5 46C41 58 45 66 54 72L47 81C36 74 31 64 29 46C26 24 36 4 60 5Z','#1a1a1d')+P('M60 5C84 4 94 24 91 46C89 64 84 74 73 81L70 77.5C82 68 86 54 85 40C83 22 74 13 60 13Z','#000','opacity=".28"')+
+        P('M41 39C42 26 50 21 60 21S78 26 79 39Q60 30 41 39Z','#000','opacity=".5"')+L('M54 72C45 66 41 58 40.5 46C40 28 48 21 60 21S80 28 79.5 46C79 58 75 66 66 72','#ff8a00',1.8)+L('M36 26q6-12 18-15M33 44q0 14 7 24','#fff',1.2,'opacity=".16"')+L('M50 78v14M70 78v14','#e8eef2',2)+C(50,93,1.5,'#c9d4dc')+C(70,93,1.5,'#c9d4dc')+'<path id="jos-cap" d="M38 19Q60 2 82 19" fill="none"/><text font-size="2.6" font-family="\'Old English Text MT\',\'UnifrakturMaguntia\',Luminari,\'Apple Chancery\',Georgia,serif" font-weight="700" fill="#fff" letter-spacing=".1"><textPath href="#jos-cap" startOffset="50%" text-anchor="middle">F*CK YOU</textPath></text>',
+      delante:L('M60 74V101','#9aa4ab',2.2)+rep(9,i=>L(`M58.6 ${77+i*2.7}h2.8`,'#d7dde1',.9))+R(58.2,79,3.6,5,'#d7dde1','rx=".8"')+[[8,1],[112,-1]].map(([x,k])=>`<g transform="translate(${x} 0) scale(${k} 1)">`+P('M2 101C2 94 4 89 8 86C6 91 7 96 10 101Z','#fff')+L('M5 101C5 95 7 90 11 87M9 92q5-1 6 3q-4 1-6-3ZM7 97q5-2 7 2q-4 2-7-2Z','#fff',1.1,'fill="none"')+C(11,87,1.6,'#fff')+'</g>').join('')+P('M44 101V97q16-4 32 0v4','none','stroke="#2a2a2e" stroke-width="1"')})
   };
   const rayos=(c,o)=>rep(12,i=>{const a=i*Math.PI/6,b=a+.24,q=(t)=>`${(60+130*Math.cos(t)).toFixed(1)} ${(50+130*Math.sin(t)).toFixed(1)}`;return P(`M60 50L${q(a)}L${q(b)}Z`,c,`opacity="${o}"`)});
   const FONDO={
@@ -278,7 +278,7 @@ window.ARTE=(()=>{
     l:()=>R(0,0,120,100,'url(#a-fl)')+rayos('#fff',.26),
     m:()=>R(0,0,120,100,'#140602')+C(60,50,74,'url(#a-fm)')+rayos('#ffb700',.12)};
   // retrato para la carta (caja completa) o para un avatar redondo (solo la cara)
-  function retrato(id,r,cerca){return `<svg viewBox="${cerca?'27 9 66 66':'0 0 120 100'}" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><g class="fondo">${FONDO[r]()}</g><g class="quien">${GENTE[id]()}</g></svg>`}
+  function retrato(id,r,cerca){return `<svg viewBox="${cerca?'27 9 66 66':'0 0 120 100'}" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><g class="fondo">${FONDO[r]()}</g><g class="quien">${cerca?GENTE[id]().replace(/<text[^>]*><textPath href="#jos-cap"[\s\S]*?<\/text>/,''):GENTE[id]()}</g></svg>`} // en el avatar redondo no cabe el texto de la capucha
 
   /* ================= SOBRES =================
      Un sobre de los de carta, con su solapa. Las piezas van sueltas para poder abrirlo. */
