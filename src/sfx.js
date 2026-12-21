@@ -98,6 +98,19 @@ const SFX=(()=>{
     // retirar dinero: monedas (si retiras varios a la vez suena una sola vez)
     cash(){if(!ok())return;const t=ac.currentTime;if(t-lastCash<.08)return;lastCash=t;[1319,1760,2637].forEach((f,i)=>tone(t+i*.055,f,.3,{type:'triangle',vol:.2}));noise(t,.04,{f:6000,q:2,vol:.18})},
     fireworks(){if(!ok())return;const t=ac.currentTime;for(let i=0;i<4;i++){const k=t+i*.25+Math.random()*.06;noise(k,.35,{type:'lowpass',f:900,f2:120,vol:.35});noise(k+.1,.35,{f:5000,q:.6,vol:.07,attack:.05})}},
+    /* ---------- Patrimonio ---------- */
+    // compra: caja registradora
+    buy(){if(!ok())return;const t=ac.currentTime;noise(t,.05,{f:2400,q:2,vol:.4});noise(t+.07,.05,{f:3000,q:2,vol:.35});[1568,2093].forEach((f,i)=>tone(t+.15+i*.02,f,.7,{vol:.14}));noise(t+.16,.3,{f:7000,q:1,vol:.06})},
+    // reforma: martillazos y un serrucho
+    hammer(){if(!ok())return;const t=ac.currentTime;[0,.17,.34,.7,.86].forEach((d,i)=>{noise(t+d,.05,{f:1700+i*130,q:2.5,vol:.5});tone(t+d,190,.08,{type:'triangle',vol:.28,to:110})});noise(t+.46,.18,{f:2600,f2:3600,q:4,vol:.16,attack:.03})},
+    // luces que se encienden una detrás de otra
+    lights(n=7){if(!ok())return;const t=ac.currentTime;for(let i=0;i<n;i++){noise(t+i*.06,.02,{f:5200,q:3,vol:.24});tone(t+i*.06,660+i*95,.16,{vol:.15})}},
+    // cobrar rentas: puñado de monedas
+    coins(n=6){if(!ok())return;const t=ac.currentTime;for(let i=0;i<Math.min(n,12);i++){const k=t+i*.05+Math.random()*.02;tone(k,[1760,2093,2349,2637][i%4]*(.98+Math.random()*.04),.22,{type:'triangle',vol:.13});noise(k,.02,{f:6500,q:3,vol:.12})}},
+    // abrir un sobre: salta el sello, se despega la solapa y salen las cartas
+    envelope(){if(!ok())return;const t=ac.currentTime;noise(t,.07,{f:900,q:1.5,vol:.5});noise(t+.16,.42,{f:1800,f2:5200,q:.7,vol:.3,attack:.06});noise(t+.62,.28,{f:3200,f2:1400,q:.8,vol:.2,attack:.04})},
+    // al girar cada carta, más notas cuanto más rara
+    reveal(r){if(!ok())return;api.flip();const t=ac.currentTime+.14;({c:[523],r:[659,880],e:[587,880,1175],l:[523,659,784,1047,1319],m:[392,523,659,784,1047,1319,1568,2093]})[r].forEach((f,i)=>tone(t+i*.08,f,.3+i*.05,{type:'triangle',vol:.17}));if(r==='l'||r==='m')api.fire()},
     chip(){if(!ok())return;chipBuf?chipSample():clack(ac.currentTime)},
     chipOff(){if(!ok())return;clack(ac.currentTime,.5)},
     chips(n=3){if(!ok())return;if(chipBuf)return chipSample();for(let i=0;i<n;i++)clack(ac.currentTime+i*.06,.8)},

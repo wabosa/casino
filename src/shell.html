@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;height:100dvh}
 body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;overflow:hidden}
-nav{width:240px;flex-shrink:0;background:var(--panel);display:flex;flex-direction:column;box-shadow:4px 0 12px rgba(0,0,0,.25);z-index:2}
+nav{width:240px;flex-shrink:0;background:var(--panel);display:flex;flex-direction:column;overflow-y:auto;box-shadow:4px 0 12px rgba(0,0,0,.25);z-index:2}
 .logo{height:60px;display:flex;align-items:center;gap:10px;padding:0 18px;font-weight:800;font-size:18px;border-bottom:1px solid var(--line)}
 .logo svg{width:26px;height:26px}
 .snd{margin-left:auto;width:32px;height:32px;border:0;border-radius:6px;background:var(--bg);color:var(--muted);cursor:pointer;display:grid;place-items:center}
@@ -32,6 +32,14 @@ nav{width:240px;flex-shrink:0;background:var(--panel);display:flex;flex-directio
 .item .ic{width:30px;height:30px;border-radius:6px;display:grid;place-items:center;background:var(--bg);flex-shrink:0}
 .item.on .ic{background:linear-gradient(var(--bg),var(--bg)) padding-box,var(--fireg) border-box;border:2px solid transparent;box-shadow:0 0 10px rgba(255,122,0,.4)}
 .item .ic svg{width:18px;height:18px}
+/* Patrimonio: debajo del nombre, lo que hay por cobrar; en el móvil va como globo encima del icono */
+.solo{padding:6px}
+.solo .item{color:#fff}
+.solo small{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.solo .hay small{color:#ffb700}
+.solo .new{margin-left:auto;background:var(--fireg);border-radius:99px;padding:3px 8px;font-size:12px;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.3)}
+.ic{position:relative}
+.bdg{display:none}
 main{flex:1;min-width:0;position:relative}
 iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
 /* móvil: barra fina arriba (marca y sonido) y los juegos como pestañas abajo, al alcance del pulgar */
@@ -41,9 +49,11 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
   .logo{order:0;border:0;padding:0 12px 0 14px;height:48px;background:var(--panel);font-size:16px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2}
   .snd{width:40px;height:40px}
   main{order:1;flex:1;min-height:0}
-  .group{order:2;margin:0;border-radius:0;background:var(--panel);flex-shrink:0;box-shadow:0 -4px 12px rgba(0,0,0,.3);z-index:2;padding-bottom:env(safe-area-inset-bottom)}
-  .ghead{display:none}
-  .items{display:grid!important;grid-template-columns:repeat(3,1fr);gap:4px;padding:6px 6px 4px}
+  .groups{order:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:6px 6px calc(4px + env(safe-area-inset-bottom));background:var(--panel);flex-shrink:0;box-shadow:0 -4px 12px rgba(0,0,0,.3);z-index:2}
+  .group,.items{display:contents!important}
+  .ghead,.solo small,.solo .new{display:none}
+  .solo .item{color:var(--muted)}.solo .item.on{color:#fff}
+  .bdg:not(:empty){display:block;position:absolute;left:50%;top:-10px;transform:translateX(-32%);background:var(--fireg);color:#fff;border-radius:99px;padding:2px 6px;font-size:11px;line-height:1.2;font-weight:800;text-shadow:0 1px 1px rgba(0,0,0,.35);box-shadow:0 0 0 2px var(--panel);font-variant-numeric:tabular-nums}
   .item{flex-direction:column;gap:3px;padding:6px 2px;font-size:11px;white-space:nowrap;justify-content:center;text-align:center;min-height:54px}
   .item .ic{width:30px;height:30px}
   .item:hover{background:none}.item.on{background:var(--line)}
@@ -52,7 +62,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
 /* móvil en horizontal: barras más finas para dejar sitio al juego */
 @media(max-width:760px) and (max-height:500px){
   .logo{height:40px}
-  .items{padding:3px 6px}
+  .groups{padding:3px 6px}
   .item{flex-direction:row;min-height:38px;padding:3px 6px;gap:8px;font-size:12px}
   .item .ic{width:26px;height:26px}
 }
@@ -87,6 +97,7 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
     <span>desempleo.com</span>
     <button class="snd" id="snd" title="Sonido"></button>
   </div>
+  <div class="groups">
   <div class="group" id="grp">
     <div class="ghead" id="ghead">
       <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
@@ -95,26 +106,41 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
     </div>
     <div class="items" id="items"></div>
   </div>
+  <div class="group solo"><div class="items" id="extra" style="padding:0"></div></div>
+  </div>
 </nav>
 <main><iframe id="frame" title="Juego"></iframe></main>
 
+<script src="patrimonio.js"></script>
 <script>
 const ICONS={
   // rueda de ruleta
   ruleta:`<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#fe2247" stroke-width="2.4"/><circle cx="12" cy="12" r="6" stroke="#b1bad3" stroke-width="1.5" stroke-dasharray="2.4 2.3"/><circle cx="12" cy="12" r="2.2" fill="#ff7a00"/><circle cx="12" cy="4.6" r="1.6" fill="#fff"/></svg>`,
   // carta de póker
   caballos:`<svg viewBox="0 0 24 24" fill="none"><path d="M6 21V11a6 6 0 0 1 12 0v10" stroke="url(#hs)" stroke-width="3.6" stroke-linecap="round"/><g fill="#0f212e"><circle cx="6" cy="13" r=".9"/><circle cx="6" cy="17" r=".9"/><circle cx="18" cy="13" r=".9"/><circle cx="18" cy="17" r=".9"/><circle cx="8.3" cy="8" r=".9"/><circle cx="15.7" cy="8" r=".9"/></g><defs><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>`,
-  blackjack:`<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="#fff"/><text x="7" y="9.5" font-family="Inter,sans-serif" font-weight="800" font-size="7" fill="#e9113c">A</text><path d="M14.5 13c1.2-1.6 3.5-.6 2.6 1.3-.5 1-2.6 2.7-2.6 2.7s-2.1-1.7-2.6-2.7c-.9-1.9 1.4-2.9 2.6-1.3z" fill="#e9113c"/></svg>`
+  blackjack:`<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="#fff"/><text x="7" y="9.5" font-family="Inter,sans-serif" font-weight="800" font-size="7" fill="#e9113c">A</text><path d="M14.5 13c1.2-1.6 3.5-.6 2.6 1.3-.5 1-2.6 2.7-2.6 2.7s-2.1-1.7-2.6-2.7c-.9-1.9 1.4-2.9 2.6-1.3z" fill="#e9113c"/></svg>`,
+  // casa con la luz encendida
+  patrimonio:`<svg viewBox="0 0 24 24" fill="none"><path d="M5 10.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9.5L12 5z" fill="#557086"/><path d="M2.5 11.8L12 3.5l9.5 8.3" stroke="url(#ph)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-7a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v7z" fill="#ffd68a"/><defs><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>`
 };
 const GAMES=[
   {id:'ruleta',name:'Ruleta Fuego',file:'ruleta.html'},
   {id:'blackjack',name:'3% Blackjack',file:'blackjack.html'},
-  {id:'caballos',name:'Derby Crash',file:'caballos.html'}
+  {id:'caballos',name:'Derby Crash',file:'caballos.html'},
+  {id:'patrimonio',name:'Patrimonio',file:'patrimonio.html',solo:1} // inmuebles, sobres y álbum: va aparte de los juegos
 ];
 // saldo común a todos los juegos: vive aquí y se guarda en el navegador
-window.casinoWallet=(()=>{const K='casinoDemoBalance';let bal=100000;
-  try{const v=localStorage.getItem(K);if(v!==null&&+v>=0)bal=+v}catch(e){}
-  return{get:()=>bal,set(v){bal=Math.max(0,Math.round(v));try{localStorage.setItem(K,String(bal))}catch(e){}}}})();
+// lock: parte del saldo que viene de una recarga gratis y aún no se ha jugado (se puede apostar, pero no gastar en Patrimonio)
+window.casinoWallet=(()=>{const K='casinoDemoBalance',KL='casinoDemoLock';let bal=100000,lock=0;
+  function read(){try{const g=k=>{const v=localStorage.getItem(k);return v!==null&&+v>=0?+v:null};bal=g(K)??bal;lock=Math.min(bal,g(KL)??0)}catch(e){}}
+  const save=()=>{try{localStorage.setItem(K,String(bal));localStorage.setItem(KL,String(lock))}catch(e){}};
+  read();
+  // con la página abierta en dos pestañas, lo que pasa en una se nota en la otra
+  addEventListener('storage',e=>{if(e.key===K||e.key===KL){read();frame.contentWindow.postMessage({casinoWallet:bal},'*')}});
+  return{get:()=>bal,free:()=>bal-lock,get locked(){return lock},
+    // si baja es una apuesta: lo apostado ya cuenta como jugado
+    set(v){v=Math.max(0,Math.round(v));if(v<bal)lock=Math.max(0,lock-(bal-v));bal=v;lock=Math.min(lock,bal);save()},
+    refill(v){if(v>bal){lock+=v-bal;bal=v;save()}},
+    spend(c){if(c>bal-lock)return false;bal-=c;save();return true}}})();
 // sonido: activado por defecto, se recuerda si lo silencias
 window.casinoSound=(()=>{let m=false;try{m=localStorage.getItem('casinoDemoMute')==='1'}catch(e){}
   return{get muted(){return m},set muted(v){m=v;try{localStorage.setItem('casinoDemoMute',v?'1':'0')}catch(e){}}}})();
@@ -125,9 +151,21 @@ sndBtn.onclick=()=>{casinoSound.muted=!casinoSound.muted;drawSnd()};drawSnd();
 const items=document.getElementById('items'),frame=document.getElementById('frame');
 GAMES.forEach(g=>{
   const b=document.createElement('button');b.className='item';b.dataset.id=g.id;
-  b.innerHTML=`<span class="ic">${ICONS[g.id]}</span>${g.name}`;
-  b.onclick=()=>{location.hash=g.id};items.appendChild(b);
+  b.innerHTML=g.solo?`<span class="ic">${ICONS[g.id]}<i class="bdg" id="patB" style="font-style:normal"></i></span><span>${g.name}<small id="patS"></small></span><span class="new" id="patN">Nuevo</span>`:`<span class="ic">${ICONS[g.id]}</span>${g.name}`;
+  b.onclick=()=>{location.hash=g.id};(g.solo?document.getElementById('extra'):items).appendChild(b);
 });
+// aviso de Patrimonio: "Nuevo" hasta que se entra por primera vez y, después, la renta que hay por cobrar
+const PAT=window.casinoPatrimonio;let patSeen=false;try{patSeen=localStorage.getItem('casinoDemoPatrimonioVisto')==='1'}catch(e){}
+function drawPat(){
+  const e=Math.floor(PAT.totalPending()/100),$=i=>document.getElementById(i),hay=patSeen&&e>0;
+  const corto=e<1e4?String(e):e<1e6?Math.floor(e/1e3)+'k':(Math.floor(e/1e5)/10)+'M';
+  const largo=String(e).length>4?String(e).replace(/\B(?=(\d{3})+$)/g,'\u202f'):String(e);
+  $('patN').style.display=patSeen?'none':'';
+  $('patS').textContent=hay?`€${largo} por cobrar`:'Inmuebles y sobres';
+  $('patB').textContent=!patSeen?'Nuevo':hay?'€'+corto:'';
+  $('patS').closest('.item').classList.toggle('hay',hay)}
+PAT.onchange=drawPat;setInterval(()=>{if(!document.hidden)drawPat()},2000);document.addEventListener('visibilitychange',drawPat);
+addEventListener('storage',e=>{if(e.key==='casinoDemoPatrimonio'){PAT.sync();drawPat();if(frame.dataset.id==='patrimonio')frame.contentWindow.postMessage({casinoWallet:casinoWallet.get()},'*')}});
 function open(){
   const id=location.hash.slice(1),g=GAMES.find(x=>x.id===id)||GAMES[0];
   if(frame.dataset.id!==g.id){
@@ -137,7 +175,9 @@ function open(){
     const src=window.GAME_SRC&&window.GAME_SRC[g.id];
     if(src){frame.removeAttribute('src');frame.srcdoc=src}else frame.src=g.file;
   }
-  document.title=g.name+' · desempleo.com';
+  if(g.solo&&!patSeen){patSeen=true;try{localStorage.setItem('casinoDemoPatrimonioVisto','1')}catch(e){}}
+  drawPat();
+  document.title=g.name+' · desempleo.com';frame.title=g.name;
   document.querySelectorAll('.item').forEach(b=>b.classList.toggle('on',b.dataset.id===g.id));
 }
 document.getElementById('ghead').onclick=()=>document.getElementById('grp').classList.toggle('closed');
