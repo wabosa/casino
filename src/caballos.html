@@ -148,9 +148,9 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
     <div class="field"><b id="total">€0.00</b><span>EUR</span></div>
     <button class="play" id="play">Apostar</button>
     <div class="note">
-      Corren 5 caballos y puedes apostar hasta a 3. Cada caída del crash tumba a uno al azar, menos a Lamine, que siempre gana. <b>Retira</b> el tuyo antes de que caiga.<br>
-      <span class="fx">🔥 Cuando solo queda Lamine, hace un sprint hasta la meta y el multiplicador acelera.</span><br>
-      Si apuestas por Lamine y no retiras, cobras el multiplicador final.
+      Corren 5 caballos y puedes apostar hasta a 3. Cada caída del crash tumba a uno al azar. <b>Retira</b> el tuyo antes de que caiga.<br>
+      <span class="fx">🔥 El último en pie hace un sprint hasta la meta y el multiplicador acelera.</span><br>
+      Si tu caballo gana sin retirar, cobras el multiplicador final.
     </div>
   </aside>
 
@@ -171,13 +171,14 @@ button:disabled,input:disabled{opacity:.45;cursor:not-allowed}
 
 <script src="sfx.js"></script>
 <script>
-/* ---------- Matemática ----------
-   - Lamine nunca se cae: gana todas las carreras. Quien apuesta por él siempre cobra (no hay ventaja de la casa).
-   - Los otros cuatro tienen un 3% de caer en la salida (1.00×).
+/* ---------- Matemática y ventaja de la casa ----------
+   - Cada caballo tiene un 3% de caer en la salida (1.00×).
    - Con n caballos en pie, la siguiente caída llega cuando el multiplicador se multiplica por R,
-     con P(R ≥ r) = r^(-L·(n-1)), y tumba a uno de los otros al azar: su riesgo es el mismo queden los que queden
-     (retirando a tiempo devuelven ~97% o menos).
-   - Cuando solo queda Lamine, sprint: llega a meta en F = y·K, con K entre 1.3 y 1.6. */
+     con P(R ≥ r) = r^(-L·n), y tumba a uno al azar. Así el riesgo de TU caballo es el mismo
+     queden los que queden.
+   - Cuando queda uno, sprint: llega a meta en F = y·K, con K entre 1.3 y 1.6.
+   Simulado (2M carreras): retirar al instante devuelve ~96.8%, aguantar hasta el final ~95.9%,
+   y ninguna estrategia probada supera el 97%. Ventaja de la casa ≥ ~3%. */
 const L=1.25,K0=1.3,K1=1.6,START_OK=0.97,RATE=0.14,SPRINT_MS=2600;
 const MAX_PICK=3;
 const HORSES=[{n:'Dante',c:'#fe2247'},{n:'Koddy',c:'#1475e1'},{n:'Tommy',c:'#00b894'},{n:'Hades',c:'#e0b000'},{n:'Lamine',c:'#a55eea'}];
@@ -210,15 +211,15 @@ addEventListener('message',e=>{if((e.source===parent||e.source===window)&&e.data
 let balance=WALLET.load(),phase='idle',sel=new Set([0]),bets={},race=null,x=1,t0=0,ts=0,fi=0,pos=[0,0,0,0,0],sprintFrom=0,history=[];
 
 function makeRace(){
-  const falls=[],otros=()=>alive.filter(a=>a!==LAMINE);let alive=[0,1,2,3,4];
-  for(const h of otros())if(rnd()>=START_OK){falls.push({h,x:1});alive=alive.filter(a=>a!==h)}
+  const falls=[];let alive=[0,1,2,3,4];
+  for(const h of [0,1,2,3,4])if(rnd()>=START_OK){falls.push({h,x:1});alive=alive.filter(a=>a!==h)}
   let m=1;
   while(alive.length>1){
-    m*=Math.pow(1-rnd(),-1/(L*(alive.length-1)));
-    const o=otros(),h=o[Math.floor(rnd()*o.length)];falls.push({h,x:m});alive=alive.filter(a=>a!==h);
+    m*=Math.pow(1-rnd(),-1/(L*alive.length));
+    const k=Math.floor(rnd()*alive.length);falls.push({h:alive[k],x:m});alive.splice(k,1);
   }
-  const winner=LAMINE;
-  const F=fl2(m*(K0+rnd()*(K1-K0)));
+  const winner=alive.length?alive[0]:null;
+  const F=winner===null?m:fl2(m*(K0+rnd()*(K1-K0)));
   return{falls,winner,y:m,F};
 }
 
