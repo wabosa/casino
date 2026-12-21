@@ -168,7 +168,7 @@ canvas{width:100%;height:100%;display:block}
     <button class="ghost rep" id="repeat"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M12.5 1.5v3h-3"/></svg><span id="repTxt">Repetir apuesta</span></button>
     <button class="play" id="spin">Girar</button>
     <div class="rules">
-      <b>Pleno</b> 29:1 · <b>Caballo</b> 17:1 · <b>Calle</b> 11:1 · <b>Cuadro</b> 8:1 · <b>Seisena</b> 5:1 · <b>Columna/Docena</b> 2:1 · <b>Simples</b> 1:1<br>
+      <b>Pleno</b> 30:1 · <b>Caballo</b> 17:1 · <b>Calle</b> 11:1 · <b>Cuadro</b> 8:1 · <b>Seisena</b> 5:1 · <b>Columna/Docena</b> 2:1 · <b>Simples</b> 1:1<br>
       <span class="f">🔥 Antes de cada giro se encienden 1–5 números de fuego</span> que pagan de <b>50x</b> a <b>500x</b> a pleno.<br>
       <b>Francesas</b> (en la pista): Vecinos del cero (9 fichas), Tercio (6), Huérfanos (5), Juego cero (4) y Vecinos de un número.<br>Pon la ficha sobre un número, en la línea entre dos (caballo), en el cruce de cuatro (cuadro) o en el borde inferior (calle / seisena)<br>Clic: poner ficha (mantén y arrastra para pintar) · Clic derecho: quitar (también arrastrando) · En el móvil: doble toque en una ficha para quitarla · Espacio: girar · R: repetir
     </div>
@@ -244,7 +244,7 @@ function covers(k){
 }
 // caballo 17:1, calle 11:1, cuadro 8:1, seisena 5:1 (pagos europeos estándar: ventaja de la casa 2,7%)
 const INSIDE={2:17,3:11,4:8,6:5};
-const payout=k=>k.startsWith('x:')?INSIDE[covers(k).length]:k.startsWith('n:')?29:(k.startsWith('col')||k.startsWith('doz'))?2:1;
+const payout=k=>k.startsWith('x:')?INSIDE[covers(k).length]:k.startsWith('n:')?30:(k.startsWith('col')||k.startsWith('doz'))?2:1;
 
 /* ---------- UI: fichas ---------- */
 CHIPS.forEach(ch=>{
