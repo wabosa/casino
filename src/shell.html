@@ -8,7 +8,7 @@
 <title>desempleo.com</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f212e;--panel:#1a2c38;--panel2:#213743;--line:#2f4553;--line2:#557086;--muted:#b1bad3;--green:#ff8a00;--fireg:linear-gradient(135deg,#ffb700,#ff4d00)}
+:root{--bg:#0f212e;--panel:#1a2c38;--panel2:#213743;--line:#2f4553;--line2:#557086;--muted:#b1bad3;--green:#ff8a00;--fire:#ff7a00;--red:#fe2247;--fireg:linear-gradient(135deg,#ffb700,#ff4d00)}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;height:100dvh}
 body{background:var(--bg);color:#fff;font-family:Inter,system-ui,sans-serif;display:flex;overflow:hidden}
@@ -78,6 +78,126 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
 #aviso button:hover{background:#eee}
 #aviso button:focus{outline:none}#aviso button:focus-visible{outline:2px solid #ff7a00;outline-offset:2px}
 @media(max-width:520px){#aviso{padding:14px}#aviso h2{font-size:23px}#aviso p{font-size:15px}}
+/* ---------- visitas de BuckMe (eventos.js) ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.evchip{position:sticky;bottom:12px;flex:none;display:flex;align-items:center;gap:10px;margin:0 12px 14px;padding:10px 12px;border:0;border-radius:8px;background:var(--panel2);color:#fff;font:inherit;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,138,0,.6)}
+.evchip[hidden]{display:none}
+.evchip:hover{background:var(--line)}
+.evchip:focus-visible,.evban button:focus-visible{outline:2px solid #ffb700;outline-offset:2px}
+.evchip.golpe{box-shadow:inset 0 0 0 2px var(--red);animation:latido 1.2s ease-in-out infinite}
+.evchip{box-shadow:inset 0 0 0 1px rgba(255,138,0,.6),0 6px 18px rgba(0,0,0,.35)}
+@keyframes latido{50%{box-shadow:inset 0 0 0 2px var(--red),0 0 16px rgba(254,34,71,.55)}}
+.ec-av,.eb-av,.pk-cara{flex:none;border-radius:50%;overflow:hidden;background:var(--bg)}
+.ec-av{width:38px;height:38px}
+.ec-av svg,.eb-av svg,.pk-cara svg{width:100%;height:100%;display:block}
+.ec-tx{flex:1;min-width:0}
+.ec-tx b{display:block;font-size:13px;font-weight:800;line-height:1.25}
+.ec-tx small{display:block;font-size:12px;color:#ffb700;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.golpe .ec-tx small{color:#ff7d90}
+.ec-t{display:none}
+.evban{position:absolute;top:12px;left:50%;z-index:6;width:min(580px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;background:var(--panel);border-radius:12px;box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,138,0,.6);transform:translate(-50%,calc(-100% - 20px));opacity:0;visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .32s}
+.evban.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.evban.golpe{box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 2px var(--red)}
+.evban.bien{box-shadow:0 14px 40px rgba(0,0,0,.55),inset 0 0 0 1px rgba(93,255,155,.7)}
+.eb-av{width:46px;height:46px}
+.eb-tx{flex:1;min-width:0}
+.eb-tx>b{display:block;font-size:15px;font-weight:800;line-height:1.25}
+.eb-tx small{display:block;font-size:13px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}
+.eb-tx small b{color:#fff}
+.eb-go{flex:none;border:0;border-radius:8px;padding:12px 14px;background:var(--fireg);color:#fff;font:800 14px Inter,sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap}
+.golpe .eb-go{background:var(--red)}
+.eb-x{flex:none;width:32px;height:32px;border:0;border-radius:6px;background:var(--line);color:#fff;display:grid;place-items:center;cursor:pointer;align-self:flex-start}
+.eb-x:hover{background:var(--line2)}
+.evwin{margin:auto;border:0;padding:0;background:var(--panel);color:#fff;border-radius:14px;width:min(520px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);overflow:auto;box-shadow:0 24px 70px rgba(0,0,0,.7);font-family:Inter,system-ui,sans-serif}
+.evwin::backdrop{background:rgba(6,14,20,.8)}
+.ev-esc{aspect-ratio:360/104;max-height:150px;background:var(--bg)}
+.ev-esc svg{width:100%;height:100%;display:block}
+.ev-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:8px;background:rgba(10,20,28,.82);color:#fff;display:grid;place-items:center;cursor:pointer}
+.ev-x:hover{background:var(--line)}
+.ev-in{padding:18px 20px 20px;display:flex;flex-direction:column;gap:12px}
+.ev-in h2{font-size:20px;font-weight:800;line-height:1.2;text-wrap:balance}
+.ev-txt{font-size:14px;color:var(--muted);line-height:1.55}
+.ev-txt b{color:#fff}
+.ev-cuenta{font-size:14px;font-weight:700;color:var(--muted)}
+.ev-cuenta b{color:#ffb700;font-variant-numeric:tabular-nums}
+.ev-cuenta.peligro b{color:#ff7d90}
+.ev-ops,.ev-bts{display:grid;gap:8px}
+.ev-op{display:flex;flex-direction:column;gap:3px;text-align:left;background:var(--panel2);border:2px solid transparent;border-radius:10px;padding:12px 14px;cursor:pointer;color:#fff;font:inherit}
+.ev-op:hover:not(:disabled){border-color:var(--fire)}
+.ev-op b{font-size:15px;font-weight:800}
+.ev-op small{font-size:13px;color:var(--muted);font-weight:600;line-height:1.4}
+.ev-op:disabled{opacity:.55;cursor:not-allowed}
+.ev-nota{font-size:12px;color:var(--muted);line-height:1.55;background:var(--bg);border-radius:8px;padding:10px 12px}
+.ev-nota b{color:#fff}
+.ev-pct{font-size:14px;color:var(--muted);font-weight:700}
+.ev-pct b{font-size:28px;font-weight:800;color:#fff;margin-right:4px;font-variant-numeric:tabular-nums}
+.ev .play{background:var(--fireg);color:#fff;border:0;border-radius:8px;padding:15px;font:800 15px Inter,sans-serif;cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.35);box-shadow:0 0 14px rgba(255,122,0,.35)}
+.ev .play:hover{filter:brightness(1.08)}
+.ev .ghost{background:var(--line);color:#fff;border:0;border-radius:8px;padding:12px;font:700 14px Inter,sans-serif;cursor:pointer}
+.ev .ghost:hover{background:var(--line2)}
+.ev .ghost.seguro{background:var(--red)}
+.ev :focus-visible{outline:2px solid #ffb700;outline-offset:2px}
+.ev-juego{display:flex;flex-direction:column;gap:12px}
+.ev-reloj{height:6px;border-radius:9px;background:var(--bg);overflow:hidden}
+.ev-reloj i{display:block;height:100%;background:linear-gradient(90deg,#fe2247,#ffb700);transform-origin:left;animation:evReloj linear forwards}
+@keyframes evReloj{to{transform:scaleX(0)}}
+.ev-meta{display:flex;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;color:var(--muted)}
+.ev-meta b{color:#fff;font-variant-numeric:tabular-nums}
+.ev-meta b.pasa{color:#ff7d90}.ev-meta b.justo{color:#5dff9b}
+.tickets,.cosas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tk{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#f4f1ea;color:#14232e;border:0;border-top:3px dashed #c9bfa8;border-radius:4px;padding:9px 4px 11px;cursor:pointer;font:inherit;min-height:66px}
+.tk small{font-size:11px;font-weight:600;color:#557086;line-height:1.2;text-align:center}
+.tk b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.tk[aria-pressed=true]{background:#ffd34d;border-top-color:#ff8a00;box-shadow:0 0 0 3px var(--fire)}
+.cosa{aspect-ratio:1;background:var(--panel2);border:0;border-radius:10px;padding:6px;cursor:pointer}
+.cosa svg{width:100%;height:100%;display:block}
+.cosa.fuera{background:#3b2c1c;cursor:default}
+.cosa.mal{animation:evMal .3s}
+@keyframes evMal{25%{transform:translateX(-5px);background:#5a1f2a}75%{transform:translateX(5px)}}
+.etqs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.etq2{background:#f2f5f7;color:#14232e;border:0;border-radius:6px;padding:14px 8px;font:800 15px Inter,sans-serif;cursor:pointer;min-height:58px}
+.etq2:disabled{cursor:default}
+.etq2.si{background:#5dff9b}.etq2.no{background:#ff7d90}
+.capt{background:#fff;border-radius:6px;overflow:hidden}
+.capt-cab{background:#3c97ff;color:#fff;padding:10px 12px;font-size:14px;font-weight:600}
+.capt-cab b{font-weight:800}
+.capt-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:6px}
+.cap{position:relative;aspect-ratio:1;border:0;padding:0;overflow:hidden;cursor:pointer;background:var(--bg)}
+.cap svg{width:100%;height:100%;display:block}
+.cap[aria-pressed=true]::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;background:rgba(60,151,255,.5);font-size:34px;font-weight:800;color:#fff;box-shadow:inset 0 0 0 4px #3c97ff}
+.tubo{position:relative;height:150px;border-radius:10px;overflow:hidden;background:linear-gradient(#1a2c38,#152835)}
+.cano{position:absolute;left:0;right:0;top:38px;height:16px;background:linear-gradient(#c9d4dc,#8ea4b6 60%,#6b8293)}
+.agua{position:absolute;inset:0;background:linear-gradient(rgba(92,184,230,.55),rgba(60,151,255,.8));transform-origin:bottom;transform:scaleY(0)}
+.junta{position:absolute;top:28px;width:44px;height:44px;margin-left:-22px;border:0;padding:0;background:none;cursor:pointer}
+.junta::before{content:"";position:absolute;left:13px;top:4px;width:18px;height:28px;border-radius:3px;background:#7f97a7;box-shadow:inset 0 2px 0 #c9d4dc}
+.junta i{position:absolute;left:19px;top:32px;width:6px;height:80px;border-radius:3px;background:linear-gradient(#c3e8ff,#5cb8e6);opacity:0;transform-origin:top;transform:scaleY(0)}
+.junta.fuga::before{background:#c22433;box-shadow:inset 0 2px 0 #ff7d90,0 0 10px rgba(254,34,71,.7)}
+.junta.fuga i{opacity:1;transform:none;animation:chorro .22s linear infinite}
+@keyframes chorro{50%{transform:scaleX(1.7)}}
+.poker{display:flex;flex-direction:column;gap:12px}
+.pk-cara{width:64px;height:64px;align-self:center}
+.carril{position:relative;height:46px;border-radius:10px;background:var(--bg);overflow:hidden}
+.verde{position:absolute;top:0;bottom:0;background:rgba(93,255,155,.3);box-shadow:inset 0 0 0 2px #5dff9b}
+.aguja{position:absolute;inset:0;animation:barre linear infinite alternate}
+.aguja i{position:absolute;left:-2px;top:4px;bottom:4px;width:4px;border-radius:2px;background:#fff;box-shadow:0 0 8px #fff}
+@keyframes barre{to{transform:translateX(100%)}}
+.pista3{text-align:center;font-weight:700;color:#ffb700;min-height:20px}
+@media(max-width:760px){
+  .evchip{position:fixed;top:calc(env(safe-area-inset-top) + 6px);right:58px;z-index:5;margin:0;height:36px;padding:3px 10px 3px 3px;gap:6px;border-radius:99px}
+  .ec-av{width:30px;height:30px}
+  .ec-tx{display:none}
+  .ec-t{display:block;font-size:13px;font-weight:800;color:#ffb700;font-variant-numeric:tabular-nums}
+  .golpe .ec-t{color:#ff7d90}
+  .evban{top:8px;padding:10px}
+  .eb-av{width:40px;height:40px}
+}
+@media(max-width:520px){.evban{flex-wrap:wrap}.eb-go{order:3;flex:1 0 100%}.tickets,.cosas{gap:6px}.tk b{font-size:15px}.ev-in{padding:16px}}
+/* pantallas bajas: durante el minijuego el dibujo de arriba se quita para que todo quepa sin desplazar */
+@media(max-height:760px){.evwin[data-fase=juego] .ev-esc{display:none}.evwin[data-fase=juego] .ev-in h2{padding-right:44px}.evwin[data-fase=juego] .ev-x{background:var(--line)}}
+@media(max-height:520px){.evwin[data-fase=juego] .ev-txt{display:none}.evwin[data-fase=juego] .ev-in{gap:9px;padding:12px 16px 14px}.evwin[data-fase=juego] .ev-in h2{font-size:17px}.capt-g{grid-template-columns:repeat(3,56px);justify-content:center}.capt-cab{padding:7px 10px}.cosas{grid-template-columns:repeat(6,minmax(0,1fr))}.tubo{height:120px}.ev .play{padding:12px}}
+@media(max-width:350px){.ec-t{display:none}.evchip{padding:3px}}
+@media(max-width:760px) and (max-height:500px){.evchip{top:2px;height:34px}}
+@media(prefers-reduced-motion:reduce){.evban,.evban.on{transition:none}.evchip.golpe{animation:none}.ev *:not(.vital){animation:none!important}}
 </style>
 </head>
 <body>
@@ -112,6 +232,9 @@ iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
 <main><iframe id="frame" title="Juego"></iframe></main>
 
 <script src="patrimonio.js"></script>
+<script>window.CHIP_SRC=window.LOSE_SRC=window.WIN_SRC=window.FIRE_SRC=window.BALL_SRC='data:,'</script>
+<script src="sfx.js"></script>
+<script src="patrimonio-arte.js"></script>
 <script>
 const ICONS={
   // rueda de ruleta
@@ -119,14 +242,14 @@ const ICONS={
   // carta de póker
   caballos:`<svg viewBox="0 0 24 24" fill="none"><path d="M6 21V11a6 6 0 0 1 12 0v10" stroke="url(#hs)" stroke-width="3.6" stroke-linecap="round"/><g fill="#0f212e"><circle cx="6" cy="13" r=".9"/><circle cx="6" cy="17" r=".9"/><circle cx="18" cy="13" r=".9"/><circle cx="18" cy="17" r=".9"/><circle cx="8.3" cy="8" r=".9"/><circle cx="15.7" cy="8" r=".9"/></g><defs><linearGradient id="hs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>`,
   blackjack:`<svg viewBox="0 0 24 24" fill="none"><rect x="4.5" y="2" width="15" height="20" rx="2.5" fill="#fff"/><text x="7" y="9.5" font-family="Inter,sans-serif" font-weight="800" font-size="7" fill="#e9113c">A</text><path d="M14.5 13c1.2-1.6 3.5-.6 2.6 1.3-.5 1-2.6 2.7-2.6 2.7s-2.1-1.7-2.6-2.7c-.9-1.9 1.4-2.9 2.6-1.3z" fill="#e9113c"/></svg>`,
-  // casa con la luz encendida
-  patrimonio:`<svg viewBox="0 0 24 24" fill="none"><path d="M5 10.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9.5L12 5z" fill="#557086"/><path d="M2.5 11.8L12 3.5l9.5 8.3" stroke="url(#ph)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21v-7a.8.8 0 0 1 .8-.8h3.4a.8.8 0 0 1 .8.8v7z" fill="#ffd68a"/><defs><linearGradient id="ph" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs></svg>`
+  // logo de BuckMe
+  patrimonio:`<svg viewBox="-4 -4 572 611" aria-hidden="true"><defs><linearGradient id="bmg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb700"/><stop offset="1" stop-color="#ff4d00"/></linearGradient></defs><path fill-rule="evenodd" fill="#140a06" d="M124.1 85.4L108.6 167.2H77A40.85 40.85 0 0 0 77 248.9H94.1L75.8 346.3H42.2A40.8 40.8 0 0 0 42.2 427.9H73.8C80 465.6 90.4 491.9 109.5 522.2A41.2 41.2 0 0 0 123.7 602.2H286.7C410 602.2 530.5 496.5 557 378.3C564.2 346.1 565.4 311.7 558.9 279.2C547.6 222.3 506.4 168.7 453.4 144.2C422.5 129.9 389.2 124.8 355.3 125.6C320.1 126.4 286.4 135.4 254.1 148.7L268.3 70.6A59 59 0 0 0 210.3 1H68.2A42.2 42.2 0 0 0 68.2 85.4ZM410.2 294A41 41 0 0 0 416.3 376C405.1 403 393.1 420.6 370 438.7C355.2 450.4 337.7 459.5 319.2 463.3C250.4 477.5 205.1 430.7 218.3 362.3C219.6 355.6 222.3 348.9 224.9 342.6C246.1 292.5 303.7 255.8 358.6 265.4C379.5 269.1 398.8 278.6 410.2 294Z"/><path fill-rule="evenodd" fill="url(#bmg)" d="M145.8 95.4L128.1 189.8H77.2A17.65 17.65 0 0 0 77.2 225.1H168.6A17.35 17.35 0 0 1 168.6 259.8H115.8L94.9 368.9H42.2A17.7 17.7 0 0 0 42.2 404.3H128.7A17.25 17.25 0 0 1 128.7 438.8H99.5C110.9 484.1 125.1 512.7 161.2 543.3H123.7A17.6 17.6 0 0 0 123.7 578.5H293.8C313.8 578.5 334.7 573.7 353.5 567.3C418.5 544.9 474.3 498.4 508.1 438.5C522 413.8 532.5 387.2 536.7 359.1C540.7 332.4 540.8 305.1 534.7 278.7C529.3 255.8 518.6 233.8 504.1 215.3C461.3 160.8 399.9 141.9 332.4 150.5C291.3 155.7 257.8 171 222.1 190.9L244.9 66.9A35.3 35.3 0 0 0 210.3 25.3H67.6A18.05 18.05 0 0 0 67.6 61.4H162A17 17 0 0 1 162 95.4ZM444.1 317.2H408.2A17.7 17.7 0 0 0 408.2 352.6H479.8A17.15 17.15 0 0 1 479.8 386.9H436.8C431.6 398.5 426.2 409.9 418.9 420.5C396.1 453.5 358.6 479.5 318.9 486.7C237.1 501.4 178.2 439.2 195.1 358.3C206.3 304.8 250.1 262.2 301.4 246.2C352 230.5 414.4 245.4 437.8 296.9C440.7 303.5 442.3 310.2 444.1 317.2Z"/></svg>`
 };
 const GAMES=[
   {id:'ruleta',name:'Ruleta Fuego',file:'ruleta.html'},
   {id:'blackjack',name:'3% Blackjack',file:'blackjack.html'},
   {id:'caballos',name:'Derby Crash',file:'caballos.html'},
-  {id:'patrimonio',name:'Patrimonio',file:'patrimonio.html',solo:1} // inmuebles, sobres y álbum: va aparte de los juegos
+  {id:'patrimonio',name:'BuckMe',file:'patrimonio.html',solo:1} // BuckMe: joseo, inmuebles, sobres y álbum; va aparte de los juegos
 ];
 // saldo común a todos los juegos: vive aquí y se guarda en el navegador
 // lock: parte del saldo que viene de una recarga gratis y aún no se ha jugado (se puede apostar, pero no gastar en Patrimonio)
@@ -154,15 +277,16 @@ GAMES.forEach(g=>{
   b.innerHTML=g.solo?`<span class="ic">${ICONS[g.id]}<i class="bdg" id="patB" style="font-style:normal"></i></span><span>${g.name}<small id="patS"></small></span><span class="new" id="patN">Nuevo</span>`:`<span class="ic">${ICONS[g.id]}</span>${g.name}`;
   b.onclick=()=>{location.hash=g.id};(g.solo?document.getElementById('extra'):items).appendChild(b);
 });
-// aviso de Patrimonio: "Nuevo" hasta que se entra por primera vez y, después, la renta que hay por cobrar
+// aviso de BuckMe: "Nuevo" hasta que se entra por primera vez (y hasta que se ve el joseo) y, después, la renta que hay por cobrar
 const PAT=window.casinoPatrimonio;let patSeen=false;try{patSeen=localStorage.getItem('casinoDemoPatrimonioVisto')==='1'}catch(e){}
+const josSeen=()=>{try{return localStorage.getItem('casinoDemoJoseoVisto')==='1'}catch(e){return true}};
 function drawPat(){
-  const e=Math.floor(PAT.totalPending()/100),$=i=>document.getElementById(i),hay=patSeen&&e>0;
+  const e=Math.floor(PAT.totalPending()/100),$=i=>document.getElementById(i),hay=patSeen&&e>0,nuevo=!patSeen||!josSeen();
   const corto=e<1e4?String(e):e<1e6?Math.floor(e/1e3)+'k':(Math.floor(e/1e5)/10)+'M';
   const largo=String(e).length>4?String(e).replace(/\B(?=(\d{3})+$)/g,'\u202f'):String(e);
-  $('patN').style.display=patSeen?'none':'';
-  $('patS').textContent=hay?`€${largo} por cobrar`:'Inmuebles y sobres';
-  $('patB').textContent=!patSeen?'Nuevo':hay?'€'+corto:'';
+  $('patN').style.display=nuevo?'':'none';
+  $('patS').textContent=hay?`€${largo} por cobrar`:'Joseo, pisos y sobres';
+  $('patB').textContent=nuevo?'Nuevo':hay?'€'+corto:'';
   $('patS').closest('.item').classList.toggle('hay',hay)}
 PAT.onchange=drawPat;setInterval(()=>{if(!document.hidden)drawPat()},2000);document.addEventListener('visibilitychange',drawPat);
 addEventListener('storage',e=>{if(e.key==='casinoDemoPatrimonio'){PAT.sync();drawPat();if(frame.dataset.id==='patrimonio')frame.contentWindow.postMessage({casinoWallet:casinoWallet.get()},'*')}});
@@ -183,5 +307,6 @@ function open(){
 document.getElementById('ghead').onclick=()=>document.getElementById('grp').classList.toggle('closed');
 addEventListener('hashchange',open);open();
 </script>
+<script src="eventos.js"></script>
 </body>
 </html>

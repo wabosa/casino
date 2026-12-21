@@ -18,15 +18,21 @@ sfx = f"window.CHIP_SRC={json.dumps(chip_uri)};window.LOSE_SRC={json.dumps(lose_
 # Patrimonio lleva dentro sus cuentas y sus dibujos, y solo los dos audios que usa
 cuentas = "<script>\n" + (here / "patrimonio.js").read_text(encoding="utf-8") + "</script>"
 arte = "<script>\n" + (here / "patrimonio-arte.js").read_text(encoding="utf-8") + "</script>"
+joseo = "<script>\n" + (here / "joseo.js").read_text(encoding="utf-8") + "</script>"
 sfx_pat = f"window.CHIP_SRC={json.dumps(chip_uri)};window.FIRE_SRC={json.dumps(fire_uri)};window.LOSE_SRC=window.WIN_SRC=window.BALL_SRC='data:,';\n" + (here / "sfx.js").read_text(encoding="utf-8")
 data["patrimonio"] = (data["patrimonio"].replace('<script src="sfx.js"></script>', "<script>\n" + sfx_pat + "</script>")
-                      .replace('<script src="patrimonio.js"></script>', cuentas).replace('<script src="patrimonio-arte.js"></script>', arte))
+                      .replace('<script src="patrimonio.js"></script>', cuentas).replace('<script src="patrimonio-arte.js"></script>', arte)
+                      .replace('<script src="joseo.js"></script>', joseo))
 data = {gid: html.replace('<script src="sfx.js"></script>', "<script>\n" + sfx + "</script>") for gid, html in data.items()}
 # los audios de Lamine solo van en Derby Crash
 uri = lambda f: json.dumps("data:audio/mp4;base64," + base64.b64encode((here / "assets" / f).read_bytes()).decode())
 data["caballos"] = data["caballos"].replace("<script>\nwindow.CHIP_SRC", f"<script>\nwindow.LAMINE_RUN_SRC={uri('lamine-corriendo.m4a')};window.LAMINE_WIN_SRC={uri('lamine-gana.m4a')};\nwindow.CHIP_SRC", 1)
 payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-shell = (here / "shell.html").read_text(encoding="utf-8").replace('<script src="patrimonio.js"></script>', cuentas)
+# la página principal lleva las visitas de BuckMe: sus cuentas, sus dibujos y los sonidos (sin los audios de los juegos)
+sfx_shell = "<script>\n" + (here / "sfx.js").read_text(encoding="utf-8") + "</script>"
+eventos = "<script>\n" + (here / "eventos.js").read_text(encoding="utf-8") + "</script>"
+shell = ((here / "shell.html").read_text(encoding="utf-8").replace('<script src="patrimonio.js"></script>', cuentas)
+         .replace('<script src="sfx.js"></script>', sfx_shell).replace('<script src="patrimonio-arte.js"></script>', arte).replace('<script src="eventos.js"></script>', eventos))
 out = shell.replace("<script>", f"<script>window.GAME_SRC={payload};</script>\n<script>", 1)
 for name in ("casino.html", "index.html"):
     (here.parent / name).write_text(out, encoding="utf-8")

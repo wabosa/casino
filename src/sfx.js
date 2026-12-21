@@ -26,16 +26,16 @@ const SFX=(()=>{
   // el navegador solo deja sonar audio tras un gesto del usuario
   addEventListener('pointerdown',()=>{if(!muted())ctx()},{once:true});
   const ok=()=>!muted()&&ctx();
-  function noise(t,dur,{type='bandpass',f=2000,f2=null,q=1,vol=.5,attack=.002}={}){
+  function noise(t,dur,{type='bandpass',f=2000,f2=null,q=1,vol=.5,attack=.002,out=null}={}){
     const s=ac.createBufferSource();s.buffer=noiseBuf;const fl=ac.createBiquadFilter();fl.type=type;fl.Q.value=q;
     fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+dur);
     const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    s.connect(fl).connect(g).connect(master);s.start(t,Math.random());s.stop(t+dur+.05);return g;
+    s.connect(fl).connect(g).connect(out||master);s.start(t,Math.random());s.stop(t+dur+.05);return g;
   }
-  function tone(t,freq,dur,{type='sine',vol=.3,attack=.005,to=null}={}){
+  function tone(t,freq,dur,{type='sine',vol=.3,attack=.005,to=null,out=null}={}){
     const o=ac.createOscillator();o.type=type;o.frequency.setValueAtTime(freq,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
     const g=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+attack);g.gain.exponentialRampToValueAtTime(.001,t+dur);
-    o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05);
+    o.connect(g).connect(out||master);o.start(t);o.stop(t+dur+.05);
   }
   // choque cerámico de ficha: dos golpes cortos y agudos
   function clack(t,vol=1){noise(t,.045,{f:3800,q:3,vol:.55*vol});tone(t,2400+Math.random()*300,.05,{type:'triangle',vol:.12*vol});
@@ -67,7 +67,7 @@ const SFX=(()=>{
   // audios propios de Lamine: solo los carga Derby Crash (api.loadLamine)
   let lamRun=null,lamWin=null,winSrc=null;
   function stopWin(){if(winSrc){clearInterval(winSrc.iv);try{winSrc.s.stop()}catch(e){}winSrc=null}}
-  let lastCash=-1,lastFall=-1; // evita que varios a la vez suenen amontonados
+  let lastCash=-1,lastFall=-1,beatB=null,aguaN=null; // evita que varios a la vez suenen amontonados
   const api={
     loadLamine(){if(!ac)return;const get=(u,f)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(f).catch(()=>{});
       get(window.LAMINE_RUN_SRC||'assets/lamine-corriendo.m4a',b=>{lamRun=b});get(window.LAMINE_WIN_SRC||'assets/lamine-gana.m4a',b=>{lamWin=b})},
@@ -119,6 +119,44 @@ const SFX=(()=>{
     flip(){if(!ok())return;const t=ac.currentTime;noise(t,.06,{f:3000,q:1.5,vol:.4});noise(t+.05,.05,{f:1800,q:2,vol:.3})},
     // número de fuego encendiéndose (audio propio, limpio y recortado)
     fire(){if(!ok())return;if(fireBuf){const s=ac.createBufferSource();s.buffer=fireBuf;const g=ac.createGain();g.gain.value=.6;s.connect(g).connect(master);return s.start(ac.currentTime)}const t=ac.currentTime;noise(t,.5,{type:'bandpass',f:400,f2:2600,q:.7,vol:.35,attack:.08});tone(t+.05,180,.45,{type:'sawtooth',vol:.05,to:520})},
+    /* ---------- Joseo ---------- */
+    // mensaje que llega al chat y mensaje que mandas
+    msg(){if(!ok())return;const t=ac.currentTime;tone(t,988,.08,{vol:.11});tone(t+.075,1480,.14,{vol:.09})},
+    send(){if(!ok())return;const t=ac.currentTime;noise(t,.1,{f:1600,f2:4200,q:1.4,vol:.16,attack:.012});tone(t+.02,740,.06,{type:'triangle',vol:.07})},
+    // acierto y fallo en los minijuegos
+    bien(){if(!ok())return;const t=ac.currentTime;[784,1175].forEach((f,i)=>tone(t+i*.065,f,.2,{type:'triangle',vol:.16}))},
+    mal(){if(!ok())return;const t=ac.currentTime;tone(t,196,.24,{type:'square',vol:.05,to:131});noise(t,.12,{type:'lowpass',f:520,vol:.14})},
+    // base de rap mientras grabas: bombo, caja, charles y un bajo, a 88 pulsaciones
+    beat(on){
+      if(!on){if(beatB){const b=beatB;beatB=null;clearInterval(b.iv);b.bus.gain.setTargetAtTime(0,ac.currentTime,.05);setTimeout(()=>b.bus.disconnect(),500)}return}
+      if(beatB||!ok())return;const bus=ac.createGain(),paso=60/88/4,b={bus,next:ac.currentTime+.1,i:0};bus.gain.value=.85;bus.connect(master);
+      b.iv=setInterval(()=>{const now=ac.currentTime;if(muted()||document.hidden){bus.gain.setTargetAtTime(0,now,.03);b.next=now+.1;return}bus.gain.setTargetAtTime(.85,now,.03);
+        while(b.next<now+.25){const t=b.next,k=b.i%16;
+          if(k===0||k===10||(k===7&&b.i%32>=16)){tone(t,140,.32,{vol:.6,to:42,out:bus});noise(t,.02,{type:'lowpass',f:1000,vol:.25,out:bus})}
+          if(k===4||k===12){noise(t,.17,{f:1800,q:.7,vol:.42,out:bus});tone(t,185,.1,{type:'triangle',vol:.16,out:bus})}
+          if(k%2===0)noise(t,.035,{type:'highpass',f:7000,q:.7,vol:k%4?.07:.11,out:bus});
+          if(k===0||k===8)tone(t,[55,55,49,41][Math.floor(b.i/16)%4],.5,{type:'triangle',vol:.14,out:bus});
+          b.next+=paso;b.i++}},50);
+      beatB=b},
+    // regar: chorro de agua mientras mantienes pulsado
+    agua(on){
+      if(!on){if(aguaN){const a=aguaN,t=ac.currentTime;aguaN=null;a.g.gain.cancelScheduledValues(t);a.g.gain.setTargetAtTime(0,t,.04);a.s.stop(t+.3);a.l.stop(t+.3)}return}
+      if(aguaN||!ok())return;const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+      s.buffer=noiseBuf;s.loop=true;f.type='bandpass';f.frequency.value=1200;f.Q.value=.8;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.2,t+.08);
+      l.frequency.value=6;lg.gain.value=350;l.connect(lg).connect(f.frequency);s.connect(f).connect(g).connect(master);s.start(t,Math.random());l.start(t);aguaN={s,g,l}},
+    gota(){if(!ok())return;const t=ac.currentTime;tone(t,1250,.12,{vol:.13,to:520});noise(t,.03,{f:2600,q:3,vol:.08})},
+    // cosechar: dos tijeretazos y las hojas
+    cosecha(){if(!ok())return;const t=ac.currentTime;[0,.13].forEach(d=>{noise(t+d,.045,{f:5200,q:3.5,vol:.3});tone(t+d,2600,.03,{type:'triangle',vol:.05})});noise(t+.06,.3,{f:2400,q:.6,vol:.1,attack:.05})},
+    // cerrar una bolsa con cierre
+    cierra(){if(!ok())return;const t=ac.currentTime;noise(t,.09,{f:2600,f2:6500,q:2,vol:.24,attack:.01});tone(t+.085,1568,.06,{type:'triangle',vol:.1})},
+    /* ---------- visitas ---------- */
+    // rumor: aviso del móvil
+    alerta(){if(!ok())return;const t=ac.currentTime;[0,.16].forEach(d=>{tone(t+d,1319,.12,{type:'triangle',vol:.15});tone(t+d+.06,1760,.14,{type:'triangle',vol:.12})})},
+    // llaman a la puerta: tres golpes
+    puerta(){if(!ok())return;const t=ac.currentTime;[0,.18,.36].forEach(d=>{noise(t+d,.07,{type:'lowpass',f:380,vol:.7});tone(t+d,92,.1,{vol:.4,to:66})})},
+    tic(){if(!ok())return;noise(ac.currentTime,.015,{f:4200,q:6,vol:.18})},
+    sello(){if(!ok())return;const t=ac.currentTime;tone(t,120,.12,{vol:.45,to:58});noise(t,.08,{type:'lowpass',f:900,vol:.45})},
+    sirena(){if(!ok())return;const t=ac.currentTime;for(let i=0;i<2;i++){tone(t+i*.7,720,.35,{type:'triangle',vol:.07,to:960});tone(t+i*.7+.35,960,.35,{type:'triangle',vol:.07,to:720})}},
     win(){if(!ok())return;const t=ac.currentTime;[523,659,784,1047].forEach((f,i)=>tone(t+i*.09,f,.35,{type:'triangle',vol:.22}))},
     bigWin(){if(!ok())return;const t=ac.currentTime;[523,659,784,1047,1319,1568].forEach((f,i)=>tone(t+i*.08,f,.5,{type:'triangle',vol:.24}));tone(t+.5,2093,.8,{vol:.1})},
     // apuesta perdida en la ruleta (audio propio, limpio y recortado)
