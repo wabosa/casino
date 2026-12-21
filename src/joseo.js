@@ -179,7 +179,7 @@ const JOSEO=(()=>{
     rCobra(){const r=P.rapCobra();if(!r.ok)return;if(r.amount){SFX.coins(6);toast('Cobrado: '+eur(r.amount,1),1)}cambia($('rTemas'),temasHTML());cambia($('rMesa'),mesaRap());pintaBarra();pintaLado()}};
 
   /* ================= PLANTACIÓN ================= */
-  const VEL=.55,TOPE=1.25; // agua por segundo con la regadera, y hasta dónde llega la marca
+  const VEL=.65,TOPE=1.25; // agua por segundo con la regadera, y hasta dónde llega la marca
   let riego=null,visto={};
   const cubo=m=>m?`${Math.floor(m.f*30)}|${m.a<=0?1:0}|${m.a>.5?2:m.a>.2?1:0}|${Math.round(m.c*20)}`:'x';
   function macHTML(i){const m=P.maceta(i);visto[i]=cubo(m);
@@ -222,7 +222,7 @@ const JOSEO=(()=>{
   document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-riega]'))e.preventDefault()});
   /* empaquetar: las bolsas pasan por la cinta y hay que cerrarlas sobre la marca */
   let cinta=null;
-  function pasaBolsa(){const c=cinta;if(!c)return;const v=$('via');if(!v)return;c.dur=Math.max(950,1500-c.i*70);c.t0=performance.now();c.toca=false;
+  function pasaBolsa(){const c=cinta;if(!c)return;const v=$('via');if(!v)return;c.dur=Math.max(800,1300-c.i*70);c.t0=performance.now();c.toca=false;
     v.innerHTML=`<span class="bc">${ARTE.bolsa(1)}</span>`;v.style.animation='none';v.offsetHeight;v.style.animation=`pasa ${c.dur}ms linear forwards`;
     clearTimeout(c.to);c.to=setTimeout(()=>marca(false,'Se ha pasado'),c.dur)}
   function marca(bien,txt){const c=cinta;if(!c)return;clearTimeout(c.to);c.toca=true;c.res.push(bien);const v=$('via');
@@ -242,7 +242,7 @@ const JOSEO=(()=>{
         <div class="cinta"><i class="marca"></i><span class="via vital" id="via"></span></div><p class="pista2" id="cTxt" aria-live="polite">&nbsp;</p>
         <div class="cuenta" id="cc">${'<i></i>'.repeat(n)}</div><button class="play" id="cBtn" data-do="pCierra">Cerrar</button>`);
       $('cBtn').focus({focusVisible:false});setTimeout(pasaBolsa,500)},
-    pCierra(){const c=cinta;if(!c||c.toca||!c.t0)return;const p=(performance.now()-c.t0)/c.dur,d=Math.abs(p-.5);marca(d<.075,d<.03?'¡Clavada!':d<.075?'Bien cerrada':p<.5?'Demasiado pronto':'Demasiado tarde')},
+    pCierra(){const c=cinta;if(!c||c.toca||!c.t0)return;const p=(performance.now()-c.t0)/c.dur,d=Math.abs(p-.5);marca(d<.055,d<.022?'¡Clavada!':d<.055?'Bien cerrada':p<.5?'Demasiado pronto':'Demasiado tarde')},
     pVende(b){const i=+b.dataset.id,o={...P.plan().ped[i]},r=P.vender(i);if(!r.ok)return pintaPlan();SFX.coins(4);toast(`${P.CARD[o.q].name}: ${eur(r.amount)}`,1);pintaPlan();pintaBarra();pintaLado()}};
   // si se cierra la ventana a medias, cuenta lo que ya ha pasado por la cinta
   $('win').addEventListener('close',()=>{if(!cinta)return;const c=cinta;cinta=null;clearTimeout(c.to);ocup--;if(c.res.length)P.empaquetar(c.res.length,c.res.filter(Boolean).length);pintaPlan()});

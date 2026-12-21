@@ -329,24 +329,65 @@ window.ARTE=(()=>{
   const CAJA=[['#1f63b0','#174f8e'],['#c22433','#9a1b28'],['#a9845a','#8c6c47']];
   function caja(m,nombre,t=''){const[c,o]=CAJA[m];return `<svg viewBox="0 0 120 56" aria-hidden="true" ${t}>${R(5,14,110,40,c,'rx="2"')}${R(5,14,110,6,o)}${R(1,6,118,11,o,'rx="2"')}${R(1,6,118,3,'#fff','opacity=".14" rx="1"')}${R(34,26,52,18,'#f2f5f7','rx="1.5"')}${T(60,38.5,nombre.length>11?6.4:7.4,nombre.toUpperCase(),'#14232e')}</svg>`}
 
-  /* ================= JOSEO: RAP =================
-     El estudio cambia con el nivel: hueveras y el móvil, un micro de verdad, y el estudio con su luz de "grabando". */
+  /* ================= JOSEO: RAP ================= */
+  /* sala de rap, 640×260: el micro en el centro (lo único que se ve entero en el móvil) y los extras a los lados.
+     Cambia con el nivel: 1 el cuarto (hueveras, micro de mano con cinta, lámpara de lava), 2 un micro de verdad (espuma, monitores, vinilos),
+     3 el estudio (ON AIR, consola, altavoces de suelo, disco de platino). Se mueve con CSS (clases es-*); al grabar, todo va al compás. */
   function estudio(n,graba,t=''){
-    const pared=R(0,0,400,200,'#152835')+(n<2?rep(5,f=>rep(9,c=>{const x=14+c*28+(f%2)*6,y=12+f*24;return R(x,y,24,20,'#c9b89a','rx="3"')+rep(2,i=>rep(2,j=>E(x+6+i*12,y+5+j*10,4.2,3.6,'#a8977a')))})).replace(/<rect/g,'<rect opacity=".9"')
-      :rep(4,f=>rep(10,c=>P(`M${8+c*39} ${14+f*30}h36l-18 26Z`,c%2?'#24394a':'#1d3140')+P(`M${8+c*39} ${40+f*30}h36l-18-26Z`,c%2?'#1d3140':'#24394a'))));
-    const ventana=R(312,18,72,56,'#0b1822','rx="2"')+rep(5,i=>R(318+i*13,74-[30,44,22,38,28][i],10,[30,44,22,38,28][i],'#142a38'))+rep(6,i=>R(321+i*11,46+(i%3)*8,2.5,3,'#ffb24d','opacity=".5"'))+R(312,18,72,56,'none','rx="2" stroke="#3d5566" stroke-width="3"');
-    const neon=n>2?`<g class="${graba?'neon':''}">${R(130,14,140,34,'#0b151c','rx="6"')}${T(200,38,20,'ON AIR',graba?'#fe2247':'#51697a','letter-spacing="4"')}</g>`:'';
-    const mesa=R(0,150,400,50,'#0f1c25')+R(0,146,400,8,'#5b3f2a')+R(0,146,400,2,'#8a6040');
-    let cosas='';
-    if(n<2)cosas=R(166,118,68,10,'#1475e1')+R(170,108,60,10,'#c22433')+R(164,128,72,18,'#ffb700')+R(170,130,2,14,'#fff','opacity=".5"')+
-      `<g transform="rotate(-6 200 96)">${R(186,64,28,46,'#0f1a22','rx="4"')}${R(189,68,22,36,graba?'#fe2247':'#1d3949','rx="1.5"')}${graba?T(200,90,8,'REC','#fff'):''}</g>`+P('M181 58q19-14 38 0v14q-19 8-38 0Z','#e04a4a')+P('M181 58q19-14 38 0','none','stroke="#fff" stroke-width="2" stroke-dasharray="3 3" opacity=".6"');
-    else cosas=L('M200 146V100','#3d5566',4)+R(178,144,44,5,'#3d5566','rx="2"')+R(186,46,28,54,'#c9d4dc','rx="14"')+rep(6,i=>R(190,54+i*7,20,2,'#7f97a7'))+L('M184 72q-14 0-14 18M216 72q14 0 14 18','#3d5566',3)+
-      `<circle cx="152" cy="74" r="22" fill="#0b151c" fill-opacity=".55" stroke="#7f97a7" stroke-width="2.5"/>`+L('M172 80L186 76','#7f97a7',2.5)+(n>2?`<circle cx="200" cy="73" r="34" fill="none" stroke="${graba?'#ff7a00':'#2f4553'}" stroke-width="3" opacity=".9"/>`:'');
-    const portatil=R(262,112,86,6,'#9fb2bf','rx="2"')+P('M270 112l6-48h72l6 48Z','#2b3840')+P('M276 106l5-38h62l5 38Z','#0b151c')+rep(18,i=>R(284+i*3.4,87-[4,9,14,7,18,11,5,13,20,9,6,15,10,4,12,17,8,5][i]/2,2,[4,9,14,7,18,11,5,13,20,9,6,15,10,4,12,17,8,5][i],graba?'#ff8a00':'#3c97ff'));
-    const cascos=L('M64 70q0-26 26-26t26 26','#14232e',5)+R(58,66,14,22,'#14232e','rx="5"')+R(108,66,14,22,'#14232e','rx="5"')+R(60,70,10,14,'#ff7a00','rx="3"')+R(110,70,10,14,'#ff7a00','rx="3"')+L('M90 44V30','#3d5566',2)+C(90,28,3,'#3d5566');
-    const altavoces=n>2?rep(2,i=>{const x=i?356:8;return R(x,96,36,50,'#0b151c','rx="3"')+C(x+18,110,6,'#2f4553')+C(x+18,132,11,'#2f4553')+C(x+18,132,4,'#14232e')}):'';
-    const piloto=`<g class="${graba?'parpadea':''}">${C(36,30,7,graba?'#fe2247':'#3a2229')}${graba?C(36,30,14,'#fe2247','opacity=".25"'):''}</g>`+T(36,52,8,'REC',graba?'#fe2247':'#51697a');
-    return `<svg viewBox="0 0 400 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice" ${t}>${pared}${ventana}${neon}${piloto}${mesa}${altavoces}${portatil}${cascos}${cosas}</svg>`}
+    const d=i=>`style="animation-delay:${i}s"`;
+    // pared
+    let pared=R(0,0,640,214,n<2?'#1b2c38':n<3?'#172836':'#101d27');
+    if(n<2)pared+=rep(8,f=>rep(22,c=>{const x=4+c*29+(f%2)*8,y=6+f*25;return R(x,y,25,21,'#b9a688','rx="3" opacity=".88"')+rep(2,i=>rep(2,j=>E(x+6.5+i*12,y+5.5+j*10,4.2,3.4,'#9c8b6e')))}));
+    else if(n<3)pared+=rep(7,f=>rep(17,c=>P(`M${c*38} ${f*31}h36l-18 28Z`,(c+f)%2?'#22384a':'#1c3042')+P(`M${c*38} ${f*31+29}h36l-18-27Z`,(c+f)%2?'#1a2d3c':'#20354a')));
+    else pared+=rep(40,i=>R(i*16+2,0,12,214,i%2?'#16293a':'#13243a'))+R(0,0,640,6,'#0b151c')+R(0,6,640,3,'#ff7a00','class="es-led" opacity=".8"');
+    // luz cálida detrás del micro
+    const glow=`<radialGradient id="es-g" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="${n>2?'#ff7a00':'#ffb24d'}" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a00" stop-opacity="0"/></radialGradient>`+C(320,112,128,'url(#es-g)','class="es-glow"');
+    // ventana con la ciudad
+    const vx=n>2?452:480,ventana=R(vx,26,104,84,'#0a1620','rx="3"')+C(vx+82,44,9,'#e9f1f6','opacity=".8"')+rep(6,i=>{const h=[38,58,30,50,42,26][i];return R(vx+4+i*17,110-h,15,h,'#142a38')})+
+      rep(10,i=>R(vx+8+(i*31)%92,62+(i*17)%40,3,3.5,'#ffb24d',`class="es-tw" ${d(-(i*.7)%3)}`))+R(vx,26,104,84,'none','rx="3" stroke="#3d5566" stroke-width="4"')+L(`M${vx+52} 26v84M${vx} 68h104`,'#3d5566',3);
+    // lado izquierdo según el nivel
+    let izq='';
+    if(n<2)izq=L('M0 14Q160 50 320 14Q480 50 640 14','#0b151c',1.5)+rep(15,i=>{const x=12+i*44,y=14+18*Math.sin(Math.PI*(x%320)/320);return C(x,y+4,4.5,['#ffb700','#fe2247','#5ce1ff','#5dff9b'][i%4],`class="es-tw" ${d(-(i*.37)%2)}`)})+
+      R(108,40,62,84,'#ff7a00','rx="2"')+R(112,44,54,76,'#14232e')+P('M139 112c-14-8-16-22-4-36c0 8 4 12 8 12c-4-10 0-18 6-26c6 14 14 22 10 36c-2 8-8 14-20 14Z',FIRE)+T(139,58,8,'JOSEO','#fff','letter-spacing="1"');
+    else if(n<3)izq=R(70,58,150,6,'#5b3f2a')+rep(4,i=>`<g transform="translate(${88+i*34} 40)">${C(0,0,15,'#0b151c')}${C(0,0,5,['#fe2247','#ffb700','#3c97ff','#5dff9b'][i])}${C(0,0,1.5,'#0b151c')}</g>`)+
+      R(96,84,90,60,'#0b151c','rx="4"')+T(141,120,18,'BARRIO','#ff7a00','class="es-neon"')+R(96,84,90,60,'none','rx="4" stroke="#2f4553" stroke-width="3"');
+    else izq=`<g class="es-neon">${R(250,8,140,34,'#0b151c','rx="7"')}${T(320,33,19,'ON AIR',graba?'#fe2247':'#5a2a33','letter-spacing="4"')}${R(250,8,140,34,'none',`rx="7" stroke="${graba?'#fe2247':'#3a2229'}" stroke-width="2"`)}</g>`+
+      R(112,40,70,70,'#2b3840','rx="3"')+R(116,44,62,62,'#0b151c')+C(147,75,24,'#d9e2e8')+rep(4,i=>C(147,75,22-i*4,'none','stroke="#aab8c2" stroke-width=".8"'))+C(147,75,7,'#ff7a00')+C(147,75,2,'#0b151c')+R(132,98,30,6,'#c9a227','rx="1"');
+    // altavoces: monitores en la mesa (nivel 2) o de suelo (nivel 3)
+    const cono=(x,y,r)=>C(x,y,r,'#2f4553')+`<g class="es-cono">${C(x,y,r*.72,'#1a2a35')}${C(x,y,r*.3,'#3d5566')}</g>`;
+    let alt='';
+    if(n===2)alt=rep(2,i=>{const x=i?470:146;return R(x,150,40,58,'#0b151c','rx="4"')+cono(x+20,165,8)+cono(x+20,190,13)});
+    if(n>2)alt=rep(2,i=>{const x=i?566:28;return R(x,104,50,110,'#0b151c','rx="4"')+cono(x+25,126,10)+cono(x+25,164,19)+cono(x+25,198,8)});
+    // el micro, en el centro: de mano con cinta americana (nivel 1), de condensador con antipop (nivel 2) o de radio dorado (nivel 3)
+    const rejilla=(cx,cy,r,c)=>rep(9,f=>rep(9,k=>{const x=cx-r+r/4.5*(k+.5),y=cy-r+r/4.5*(f+.5);return (x-cx)**2+(y-cy)**2<(r*.86)**2?C(x,y,1.3,c):''}));
+    let pie,micro;
+    if(n<2){pie=E(320,204,30,5,'#0b151c')+L('M320 204V168M296 204l24-36l24 36','#3d5566',4);
+      micro=P('M305 116h30l-6 58h-18Z','#2b3840')+R(303,110,34,9,'#7f97a7','rx="2"')+C(320,84,30,'#9fb2bf')+rejilla(320,84,30,'#55697a')+P('M296 74q8-18 26-20','none','stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5" class="es-brillo"')+
+        `<g transform="rotate(-8 320 146)">${R(301,138,38,11,'#c9d4dc','rx="1"')}${T(320,146.5,7,'JOSEO','#3d5566')}</g>`+R(316,158,8,6,graba?'#fe2247':'#5a2a33','rx="1"')}
+    else if(n<3){pie=L('M320 206V176','#3d5566',5)+E(320,206,28,5,'#0b151c');
+      micro=E(320,120,40,11,'none','stroke="#2b3840" stroke-width="4"')+L('M282 120l12-18M358 120l-12-18M282 120l12 18M358 120l-12 18','#ff7a00',1.5)+
+        R(296,42,48,118,'#c9d4dc','rx="24"')+R(296,42,48,62,'#9fb2bf','rx="24"')+rep(8,i=>R(300,52+i*6,40,2,'#55697a'))+R(296,104,48,5,'#7f97a7')+C(320,124,4,'#ffb700')+
+        P('M302 50q6-6 14-7','none','stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6" class="es-brillo"')+E(320,120,40,11,'none','stroke="#3d5566" stroke-width="4" stroke-dasharray="64 200" stroke-dashoffset="-6"')+L('M320 160v16','#3d5566',6)+
+        L('M234 206Q226 150 248 122','#3d5566',3)+C(258,96,26,'#0b151c','fill-opacity=".35" stroke="#7f97a7" stroke-width="3"')+rejilla(258,96,26,'#2f4553')}
+    else{pie=L('M320 206V176','#c9a227',6)+E(320,206,30,6,'#0b151c')+C(320,104,62,'none',`class="es-anillo" stroke="${graba?'#ff7a00':'#2f4553'}" stroke-width="3"`);
+      micro='<g transform="translate(0 8)">'+P('M282 96v40q0 10 10 10h56q10 0 10-10v-40','none','stroke="#c9a227" stroke-width="6"')+C(282,96,5,'#8a6d1a')+C(358,96,5,'#8a6d1a')+
+        R(290,40,60,112,'#d4a537','rx="28"')+R(290,52,60,6,'#f2d478')+R(290,134,60,6,'#f2d478')+rep(9,i=>R(296+i*6,62,3,68,'#7a5a12','rx="1.5"'))+
+        P('M296 52q4-8 14-10','none','stroke="#fff6d8" stroke-width="3" stroke-linecap="round" opacity=".7" class="es-brillo"')+L('M320 152v18','#c9a227',6)+T(320,48,6,'BM','#7a5a12')+'</g>'}
+    // las ondas salen del micro hacia los dos lados
+    const ondas=rep(3,i=>L(`M${270-i*13} ${78-i*8}q-11 ${20+i*8} 0 ${40+i*16}`,'#ff8a00',2.5,`class="es-ola" ${d(i*.227)}`)+L(`M${370+i*13} ${78-i*8}q11 ${20+i*8} 0 ${40+i*16}`,'#ff8a00',2.5,`class="es-ola der" ${d(i*.227)}`));
+    const notas=rep(4,i=>T([228,412,248,394][i],[90,74,56,110][i],[16,13,12,15][i],i%2?'♫':'♪','#ffb700',`class="es-nota" ${d(-i*.68)}`));
+    const centro=pie+`<g class="es-mic">${micro}</g>`;
+    // mesa y lo que hay encima
+    let mesa=R(0,206,640,54,'#0f1c25')+R(0,202,640,8,'#5b3f2a')+R(0,202,640,2,'#8a6040');
+    const eq=(x,y,w,h,c,k)=>`<g class="es-eq">${rep(k,i=>R(x+i*(w/k),y-h,w/k-1.5,h,c,`${d(-((i*.29)%1).toFixed(2))}`))}</g>`;
+    if(n<2)mesa+=`<g>${R(192,154,26,48,'#ff4d9d','rx="10" opacity=".35"')}${E(205,168,6,8,'#ff7a00','class="es-lava"')}${E(203,186,5,6,'#ff7a00','class="es-lava" '+d(-2.5))}${P('M188 202l6-10h22l6 10Z','#3d5566')}${P('M192 154l4-8h18l4 8Z','#3d5566')}</g>`+
+      R(408,196,92,6,'#9fb2bf','rx="2"')+P('M414 196l6-46h76l6 46Z','#2b3840')+P('M420 190l5-36h66l5 36Z','#0b151c')+eq(428,182,56,22,graba?'#ff8a00':'#3c97ff',12);
+    else if(n<3)mesa+=R(400,186,56,16,'#2b3840','rx="3"')+rep(3,i=>C(412+i*16,194,3,['#5dff9b','#ffb700','#fe2247'][i],`class="es-tw" ${d(-i*.4)}`))+
+      R(516,196,82,6,'#9fb2bf','rx="2"')+P('M522 196l5-40h68l5 40Z','#2b3840')+P('M527 190l4-30h60l4 30Z','#0b151c')+eq(534,184,50,20,graba?'#ff8a00':'#3c97ff',10);
+    else mesa+=P('M150 214l14-14h312l14 14Z','#2b3840')+R(150,214,340,30,'#1d2b36')+rep(14,i=>R(164+i*22,220,3,18,'#0b151c')+R(160+i*22,224+(i*7)%12,11,5,i%4?'#c9d4dc':'#ff7a00','rx="1"'))+
+      R(418,170,80,28,'#0b151c','rx="2"')+eq(424,194,68,20,graba?'#ff8a00':'#5dff9b',12)+R(142,170,80,28,'#0b151c','rx="2"')+eq(148,194,68,20,graba?'#fe2247':'#3c97ff',12);
+    const rec=n<3?`<g class="${graba?'parpadea':''}">${C(230,26,7,graba?'#fe2247':'#3a2229')}${graba?C(230,26,14,'#fe2247','opacity=".25"'):''}</g>`+T(230,48,8,'REC',graba?'#fe2247':'#51697a'):'';
+    return `<svg viewBox="0 0 640 260" aria-hidden="true" preserveAspectRatio="xMidYMin slice" class="es${graba?' graba':''}" ${t}>${pared}${glow}${ventana}${izq}${rec}${alt}${centro}${ondas}${notas}${mesa}</svg>`}
   // portadas de los temas: seis dibujos, cada uno con su fondo
   const PORTADAS=[
     ()=>R(0,0,100,100,'url(#a-fl)')+C(50,62,26,'#fff3c4','opacity=".85"')+rep(6,i=>R(6+i*15,58-[18,32,24,40,20,30][i],13,60,'#14232e'))+rep(10,i=>R(9+(i%6)*15,40+(i%3)*8,3,3,'#ffd34d')),

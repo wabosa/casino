@@ -165,15 +165,16 @@ window.casinoPatrimonio=(()=>{
   const conBots=()=>S.jos.temas.filter((m,i)=>m.bots&&!m.ok&&(!tema(i).fin||tema(i).pend>0));
 
   /* ---------- plantación: sin agua no crece ---------- */
-  const CRECE=4*60e3,SECA=[80e3,80e3,160e3],MACETAS=[3,4,6],COSECHA=[20,26,34]; // tiempo con agua, lo que dura el agua llena, macetas y gramos por planta
-  const SEMILLA=800,GRAMOS=5,BOLSA=1400;
+  const CRECE=4*60e3,SECA=[55e3,55e3,110e3],MACETAS=[3,4,6],COSECHA=[20,26,34]; // tiempo con agua, lo que dura el agua llena, macetas y gramos por planta
+  const SEMILLAS=[5000,6600,8800],GRAMOS=5,BOLSA=9800; // la bolsa se paga a €98 (7 veces lo de antes); la semilla, mejor en cada nivel, sube con él: bien llevada, cada euro de semilla vuelve como unos 8
+  const semilla=()=>SEMILLAS[lv('plan')-1];
   // f: crecimiento · a: agua · c: calidad · t: hasta cuándo está contado
   function maceta(i,t=Date.now()){const m=S.jos.plan.mac[i];if(!m)return null;const seca=SECA[lv('plan')-1],con=Math.min(Math.max(0,t-m.t),m.a*seca,(1-m.f)*CRECE);
     return{f:Math.min(1,m.f+con/CRECE),a:Math.max(0,m.a-Math.min(Math.max(0,t-m.t),m.a*seca)/seca),c:m.c}}
   function apunta(i){const v=maceta(i);S.jos.plan.mac[i]={f:v.f>.9999?1:v.f,a:v.a,c:v.c,t:Date.now()};return S.jos.plan.mac[i]}
   const COMPRAN=['vecina','repartidor','opositor','jubilado','becario','camarero','autonoma','teleoperadora','cunado','portero','vidente','rentista'];
   // r: compra arriesgada, paga más y llama más la atención · f: hasta cuándo espera
-  function nuevoPedido(t){const r=rnd()<.3?1:0;return{q:COMPRAN[Math.floor(rnd()*COMPRAN.length)],n:1+Math.floor(rnd()*(2+lv('plan'))),p:euros(BOLSA*entre(.8,1.25)*(r?1.55:1)),r,f:t+entre(60e3,150e3)}}
+  function nuevoPedido(t){const r=rnd()<.3?1:0;return{q:COMPRAN[Math.floor(rnd()*COMPRAN.length)],n:1+Math.floor(rnd()*(2+lv('plan'))),p:euros(BOLSA*entre(.8,1.25)*(r?1.55:1)),r,f:t+entre(45e3,120e3)}}
   function pedidos(){const p=S.jos.plan,t=Date.now();let cambia=0;
     for(let i=0;i<3;i++){const o=p.ped[i];if(o&&t<o.f)continue;p.ped[i]=o&&o.q?{f:t+entre(5e3,12e3)}:nuevoPedido(t);cambia=1}
     if(cambia)save();return p.ped}
@@ -269,7 +270,7 @@ window.casinoPatrimonio=(()=>{
     prizeState(k){const got=k==='all'?api.kinds():api.kinds(k),of=k==='all'?CARDS.length:ofRarity(k).length;return{got,of,amount:PRIZES[k],paid:!!S.prizes[k],ready:got===of&&!S.prizes[k]}},
     claim(k){sync();const p=api.prizeState(k);if(!p.ready)return no('ya');S.prizes[k]=1;W().set(W().get()+p.amount);return done({amount:p.amount})},
     /* joseo */
-    JOSEOS,NIVEL,MODELOS,LOTE,TIPOS,VIDA,TEMAS,BASE,BOTS,PROMO,MACETAS,COSECHA,SEMILLA,GRAMOS,BOLSA,CRECE,
+    JOSEOS,NIVEL,MODELOS,LOTE,TIPOS,VIDA,TEMAS,BASE,BOTS,PROMO,MACETAS,COSECHA,SEMILLAS,get SEMILLA(){return semilla()},GRAMOS,BOLSA,CRECE,
     nivel:lv,heat,ganado:k=>S.jos.won[k],
     sube(k){sync();const n=lv(k);if(n>=NIVEL.length)return no('ya');const c=NIVEL[n],w=cantPay(c);if(w)return no(w);if(k==='plan')plantas().forEach(apunta);W().spend(c);S.jos.lv[k]++;return done()},
     // zapatillas
@@ -299,9 +300,9 @@ window.casinoPatrimonio=(()=>{
       if(!total&&quedan.length===S.jos.temas.length)return no('ya');S.jos.temas=quedan;gana('rap',total);return done({amount:total})},
     // plantación
     plan:()=>S.jos.plan,maceta,pedidos,
-    plantar(i){sync();const p=S.jos.plan;if(p.mac[i]||i>=MACETAS[lv('plan')-1])return no('ya');const w=cantPay(SEMILLA);if(w)return no(w);W().spend(SEMILLA);p.mac[i]={f:0,a:.3,c:1,t:Date.now()};return done()},
+    plantar(i){sync();const p=S.jos.plan;if(p.mac[i]||i>=MACETAS[lv('plan')-1])return no('ya');const w=cantPay(semilla());if(w)return no(w);W().spend(semilla());p.mac[i]={f:0,a:.3,c:1,t:Date.now()};return done()},
     // hasta: nivel de agua al soltar la regadera. Entre 0,75 y 1 queda perfecta; por encima se encharca
-    regar(i,hasta){sync();if(!S.jos.plan.mac[i])return no('ya');const m=apunta(i);if(m.f>=1||hasta<=m.a)return no('ya');const r=hasta>1?'charco':hasta>=.75?'bien':'corto';
+    regar(i,hasta){sync();if(!S.jos.plan.mac[i])return no('ya');const m=apunta(i);if(m.f>=1||hasta<=m.a)return no('ya');const r=hasta>1?'charco':hasta>=.82?'bien':'corto';
       m.a=Math.min(1,hasta);m.c=r==='charco'?Math.max(.5,m.c-.2):r==='bien'?Math.min(1.25,m.c+.06):m.c;return done({r})},
     cosechar(i){sync();const v=maceta(i);if(!v||v.f<1)return no('ya');const g=Math.round(COSECHA[lv('plan')-1]*v.c);S.jos.plan.mac[i]=null;S.jos.plan.g+=g;return done({g})},
     porEmpaquetar:()=>Math.min(8,Math.floor(S.jos.plan.g/GRAMOS)),

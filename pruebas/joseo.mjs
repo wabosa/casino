@@ -36,7 +36,9 @@ test('los bots multiplican solo lo que queda por sonar',()=>{const{P,seg}=rico()
 test('dos bots y una promo por tema, y ya',()=>{const{P}=rico();P.rapPublica('x',100,1);assert(P.rapBots(0).ok);assert(P.rapBots(0).ok);assert.equal(P.rapBots(0).ok,false);assert(P.rapPromo(0).ok);assert.equal(P.rapPromo(0).ok,false)});
 
 console.log('PLANTACIÓN');
-test('sin agua no crece, y con agua tarda cuatro minutos',()=>{const{P,seg}=rico();P.plantar(0);seg(9999);const f=P.maceta(0).f;near(f,.3*80/240,.001);assert.equal(P.maceta(0).a,0);for(let i=0;i<3;i++){assert(P.regar(0,.95).ok);seg(76)}assert(P.maceta(0).f>=.999);assert(P.cosechar(0).ok);assert.equal(P.maceta(0),null)});
+test('sin agua no crece, y con agua tarda cuatro minutos',()=>{const{P,seg}=rico();P.plantar(0);seg(9999);const f=P.maceta(0).f;near(f,.3*55/240,.001);assert.equal(P.maceta(0).a,0);for(let i=0;i<5;i++){assert(P.regar(0,.95).ok);seg(50)}assert(P.maceta(0).f>=.999);assert(P.cosechar(0).ok);assert.equal(P.maceta(0),null)});
+test('la franja buena es más estrecha: 0,80 ya se queda corto',()=>{const{P}=rico();P.plantar(0);assert.equal(P.regar(0,.8).r,'corto');const y=rico();y.P.plantar(0);assert.equal(y.P.regar(0,.83).r,'bien')});
+test('cada euro de semilla, bien llevado, vuelve multiplicado por unos ocho',()=>{const{P,seg}=rico();P.plantar(0);while(P.maceta(0).f<1){P.regar(0,.9);seg(45)}const g=P.cosechar(0).g,bolsas=Math.floor(g/P.GRAMOS),r=bolsas*.8*P.BOLSA*1.12/P.SEMILLA;assert(r>=7&&r<=9.5,'sale a '+r.toFixed(1))});
 test('regar bien da más, encharcar da menos',()=>{const g=h=>{const{P,seg}=rico();P.plantar(0);while(P.maceta(0).f<1){P.regar(0,h);seg(60)}return P.cosechar(0).g};assert(g(.9)>g(.6));assert(g(.6)>g(1.1));assert(g(.9)<=25)});
 test('no se cosecha antes de tiempo ni se planta encima',()=>{const{P}=rico();P.plantar(0);assert.equal(P.cosechar(0).ok,false);assert.equal(P.plantar(0).ok,false);assert.equal(P.plantar(3).ok,false)});
 test('empaquetar gasta 5 g por bolsa y pierde las mal cerradas',()=>{const x=rico();x.P.state.jos.plan.g=23;guarda(x);assert.equal(x.P.porEmpaquetar(),4);x.P.empaquetar(4,3);assert.equal(x.P.plan().g,3);assert.equal(x.P.plan().bol,3);assert.equal(x.P.empaquetar(4,4).ok,false)});
@@ -77,6 +79,6 @@ console.log('ZAPATILLAS  beneficio por lote (3 pares) y por hora a 55 s el lote'
 for(let m=0;m<3;m++)console.log('  nivel '+(m+1),Object.entries(JUEGA).map(([q,f])=>{let g=0;const N=1500,x=rico(1e9);x.P.state.jos.lv.zap=3;guarda(x);for(let i=0;i<N;i++){const b=x.W.get();x.P.zapCompra(m);while(x.P.zap().pares){const c=x.P.zapCliente();if(!c){x.P.zapLiquida();break}const k={...c};let vivo=true;for(let j=0;j<f(k)&&vivo&&!x.P.zap().cli?.u;j++)vivo=x.P.zapMas().queda;if(vivo)x.P.zapVale()}g+=x.W.get()-b}return`${q} ${e(g/N)} (${e(g/N*65)}/h)`}).join(' · '));
 console.log('RAP  por hora con tres temas siempre sonando');
 for(let l=0;l<3;l++)console.log('  nivel '+(l+1),[60,80,100].map(q=>{const{P}=world(),b=P.BASE[l]*Math.pow(q/100,1.4);return`calidad ${q}: ${e(b)} por tema, ${e(b*15)}/h`}).join(' · '));
-console.log('PLANTACIÓN  por hora regando bien, con 80% de bolsas bien cerradas');
-for(let l=0;l<3;l++){const{P}=world();const g=P.COSECHA[l]*1.18,b=Math.floor(g*P.MACETAS[l]/5)*.8*1400*1.12-P.SEMILLA*P.MACETAS[l];console.log('  nivel '+(l+1),`${e(b)} por cosecha, ${e(b*12)}/h`)}
+console.log('PLANTACIÓN  por hora regando bien (cosecha cada 4 min + riegos), con 80% de bolsas bien cerradas');
+for(let l=0;l<3;l++){const{P}=world();const g=P.COSECHA[l]*1.18,v=Math.floor(g*P.MACETAS[l]/5)*.8*P.BOLSA*1.12,c=P.SEMILLAS[l]*P.MACETAS[l],b=v-c;console.log('  nivel '+(l+1),`${e(b)} por cosecha, ${e(b*12)}/h, ${(v/c).toFixed(1)} € por cada € de semilla`)}
 }
