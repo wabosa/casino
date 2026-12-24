@@ -1,7 +1,7 @@
 /* Sonidos del casino, sintetizados con Web Audio (sin archivos de audio).
    build.py lo incrusta en cada juego; abierto por separado se carga como <script src="sfx.js">. */
 const SFX=(()=>{
-  let ac=null,master=null,noiseBuf=null,chipBuf=null,loseBuf=null,winBuf=null,fireBuf=null,ballBuf=null;
+  let ac=null,master=null,noiseBuf=null,chipBuf=null,loseBuf=null,winBuf=null,fireBuf=null,ballBuf=null,payBuf=null;
   // sonido real de ficha (assets/colocarficha.m4a); en el archivo único va incrustado como data: URI
   const CHIP_SRC=window.CHIP_SRC||'assets/colocarficha.m4a',LOSE_SRC=window.LOSE_SRC||'assets/apuestaperdida.m4a',WIN_SRC=window.WIN_SRC||'assets/apuestaganada.m4a',FIRE_SRC=window.FIRE_SRC||'assets/fuego.m4a',BALL_SRC=window.BALL_SRC||'assets/bola.m4a';
   const muted=()=>{try{if(parent!==window&&parent.casinoSound)return parent.casinoSound.muted}catch(e){}
@@ -20,7 +20,8 @@ const SFX=(()=>{
       fetch(LOSE_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{loseBuf=b}).catch(()=>{});
       fetch(WIN_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{winBuf=b}).catch(()=>{});
       fetch(FIRE_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{fireBuf=b}).catch(()=>{});
-      fetch(BALL_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{ballBuf=b}).catch(()=>{})}}catch(e){}
+      fetch(BALL_SRC).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{ballBuf=b}).catch(()=>{});
+      fetch(window.PAY_SRC||'assets/recarga.m4a').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>{payBuf=b}).catch(()=>{})}}catch(e){}
   function chipSample(vol=1){ // audio ya limpio de ruido y recortado: empieza justo en el golpe
     const s=ac.createBufferSource();s.buffer=chipBuf;const g=ac.createGain();g.gain.value=.6*vol;s.connect(g).connect(master);s.start(ac.currentTime)}
   // el navegador solo deja sonar audio tras un gesto del usuario
@@ -69,6 +70,8 @@ const SFX=(()=>{
   function stopWin(){if(winSrc){clearInterval(winSrc.iv);try{winSrc.s.stop()}catch(e){}winSrc=null}}
   let lastCash=-1,lastFall=-1,beatB=null,aguaN=null; // evita que varios a la vez suenen amontonados
   const api={
+    // saldo recargado
+    recarga(){if(!ok()||!payBuf)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=payBuf;g.gain.value=.8;s.connect(g).connect(master);s.start()},
     loadLamine(){if(!ac)return;const get=(u,f)=>fetch(u).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(f).catch(()=>{});
       get(window.LAMINE_RUN_SRC||'assets/lamine-corriendo.m4a',b=>{lamRun=b});get(window.LAMINE_WIN_SRC||'assets/lamine-gana.m4a',b=>{lamWin=b})},
     // de fondo mientras corre; se repite si la carrera dura más que el audio
